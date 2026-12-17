@@ -20,6 +20,15 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Documentation
+
+Project setup, architecture, and reference guides live in `docs/`:
+
+- [Directory Structure & Architecture Conventions](docs/directory-structure.md) — folder layout, naming/import rules, Design System tokens, API response envelope, and feature extension guide.
+- [Neon Local Setup Guide](docs/neon-project-setup.md) — Neon CLI authentication, branch workflow, and environment variable setup.
+- [Drizzle ORM Setup Guide](docs/drizzle-setup.md) — Drizzle + Neon Postgres configuration, pooled vs. direct connections, and migration workflow.
+- [CLI Commands Guide](docs/cli-commands-guide.md) — day-to-day commands for Next.js development, Drizzle migrations, Neon, and testing.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
