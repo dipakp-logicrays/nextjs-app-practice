@@ -14,8 +14,15 @@ describe("Vitest and project setup", () => {
   it("exports users table and inferred User types from db/schema barrel", () => {
     expect(users).toBe(usersSchema);
     expect(users.id).toBeDefined();
+    expect(users.firstName).toBeDefined();
+    expect(users.lastName).toBeDefined();
+    expect(users.dateOfBirth).toBeDefined();
+    expect(users.phoneNumber).toBeDefined();
     expect(users.email).toBeDefined();
+    expect(users.bankAccountNumber).toBeDefined();
     expect(users.password).toBeDefined();
+    expect(users.createdAt).toBeDefined();
+    expect(users.updatedAt).toBeDefined();
     expectTypeOf<User>().toMatchTypeOf<typeof users.$inferSelect>();
     expectTypeOf<NewUser>().toMatchTypeOf<typeof users.$inferInsert>();
   });

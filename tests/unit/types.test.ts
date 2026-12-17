@@ -1,6 +1,13 @@
 import { describe, expectTypeOf, it } from "vitest";
 import type { ApiError, ApiResponse, PaginationMeta } from "@/types/api";
-import type { UserDto, UserInput } from "@/types/user";
+import type {
+  SortOrder,
+  UserDto,
+  UserInput,
+  UserListParams,
+  UserSortField,
+  UsersSummary,
+} from "@/types/user";
 
 describe("Shared TypeScript DTOs", () => {
   it("defines ApiError, PaginationMeta, and ApiResponse contracts", () => {
@@ -44,6 +51,23 @@ describe("Shared TypeScript DTOs", () => {
       phoneNumber: string;
       email: string;
       bankAccountNumber: string;
+    }>();
+  });
+
+  it("defines UserSortField and UserListParams types in types/user.ts", () => {
+    expectTypeOf<SortOrder>().toEqualTypeOf<"asc" | "desc">();
+    expectTypeOf<UserSortField>().toEqualTypeOf<
+      "id" | "firstName" | "lastName" | "dateOfBirth" | "email" | "createdAt"
+    >();
+    expectTypeOf<UserListParams>().toEqualTypeOf<{
+      page?: number;
+      pageSize?: number;
+      search?: string;
+      sortBy?: UserSortField;
+      sortOrder?: SortOrder;
+    }>();
+    expectTypeOf<UsersSummary>().toEqualTypeOf<{
+      totalUsers: number;
     }>();
   });
 });
