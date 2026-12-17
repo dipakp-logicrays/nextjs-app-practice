@@ -14,19 +14,23 @@ Every core directory listed below exists in the repository and serves a single, 
 | :--- | :--- | :--- |
 | `app/` | Next.js App Router root entrypoints, global CSS, and root layout | Implemented (`layout.tsx`, `globals.css`) |
 | `app/(dashboard)/` | Route group sharing the responsive dashboard shell without adding URL segments | Implemented (`layout.tsx`, `page.tsx`, `users/page.tsx`) |
+| `app/auth/` | Public authentication route segments (`sign-in`, `sign-up`, `forgot-password`, `reset-password`) | Implemented (`[path]/page.tsx`) |
 | `app/api/` | REST Route Handlers delegating business logic to `services/` | Implemented (`health/route.ts`, `users/route.ts`, `users/[id]/route.ts`) |
+| `app/api/auth/` | Neon Auth catch-all API Route Handler | Implemented (`[...path]/route.ts`) |
 | `bin/` | Executable CLI wrapper scripts for dev, DB, Neon, and checks | Implemented (`list`, `npm-*`, `db-*`, `neon-*`, `ci-check`, `health`) |
 | `components/` | Top-level React component modules grouped by layer/domain | Implemented |
 | `components/ui/` | Reusable Design System primitives and barrel export | Implemented (`Button`, `Input`, `Modal`, `Pagination`, `index.ts`); upcoming (`Table`) |
-| `components/layout/` | Shared application chrome (sidebar, mobile drawer, shell) | Implemented (`DashboardShell`, `Sidebar`, `MobileNav`, `NavLinks`); upcoming (`PageHeader`) |
+| `components/auth/` | Client-side authentication form views and redirect sanitization helpers | Implemented (`AuthViewClient`) |
+| `components/layout/` | Shared application chrome (sidebar, mobile drawer, session controls, shell) | Implemented (`DashboardShell`, `Sidebar`, `MobileNav`, `NavLinks`, `UserSessionControls`); upcoming (`PageHeader`) |
 | `components/users/` | Feature-specific UI components for the Users domain | Implemented (`UsersToolbar`, `UsersDirectoryClient`, `UsersSummaryMetric`, `UserTable`, `UserCards`, `UserFormModal`, `DeleteUserModal`) |
 | `db/` | Drizzle client singleton, schema barrel, migrations, and seeds | Implemented (`index.ts`, `schema.ts`) |
 | `db/schemas/` | Modular Drizzle PostgreSQL table files re-exported by `db/schema.ts` | Implemented (`users.ts`) |
 | `db/migrations/` | Generated SQL migrations (`0000_...`, `0001_...`, `0002_...`) and `meta/` snapshots | Implemented |
 | `db/seeds/` | Idempotent database seed scripts (`npm run db:seed` / `bin/db-seed`) | Implemented (`index.ts`) |
 | `hooks/` | Shared client-side React hooks | Implemented (`useDebounce.ts`) |
-| `lib/` | Shared helper libraries grouped by concern (`api/`, `utils/`, `validations/`) | Implemented |
+| `lib/` | Shared helper libraries grouped by concern (`api/`, `auth/`, `utils/`, `validations/`) | Implemented |
 | `lib/api/` | Server API response envelope helpers and client fetchers | Implemented (`response.ts`, `users.ts`) |
+| `lib/auth/` | Neon Auth server instance, browser client, and session helpers | Implemented (`client.ts`, `server.ts`, `session.ts`) |
 | `lib/utils/` | Pure utility functions (class merging, date/phone/BAN formatting) | Implemented (`cn.ts`, `formatters.ts`) |
 | `lib/validations/` | Zod schemas for query parameters, request payloads, and forms | Implemented (`pagination.ts`, `user.ts`) |
 | `services/` | Server-side business logic and Drizzle database queries | Implemented (`health.service.ts`, `user.service.ts`) |
@@ -45,19 +49,24 @@ Distinguishing what is currently in the repository from upcoming feature work (s
 
 ### Currently Implemented
 
-- **App Router & Routes:**
+- **App Router, Auth Proxy & Routes:**
+  - `proxy.ts` (root Next.js proxy guarding protected dashboard/API routes via Neon Auth middleware while allowing `/api/health` and `/auth/*`)
   - `app/layout.tsx` (loads `Geist` and `Geist_Mono`, sets root metadata)
   - `app/globals.css` (Tailwind CSS v4 + Design System tokens and typography utilities)
   - `app/(dashboard)/layout.tsx` (wraps dashboard views in `DashboardShell`)
   - `app/(dashboard)/page.tsx` (Dashboard overview page with `<Suspense>`-wrapped `<UsersSummaryMetric />`)
   - `app/(dashboard)/users/page.tsx` (Users directory page rendering `UsersDirectoryClient`)
+  - `app/auth/[path]/page.tsx` (statically generated auth routes for `sign-in`, `sign-up`, `forgot-password`, `reset-password` with `<Suspense>`)
+  - `app/api/auth/[...path]/route.ts` (Neon Auth HTTP handler for `GET` and `POST`)
   - `app/api/health/route.ts` (`GET /api/health` database connectivity check)
   - `app/api/users/route.ts` (`GET`, `POST` `/api/users`)
   - `app/api/users/[id]/route.ts` (`GET`, `PATCH`, `DELETE` `/api/users/:id`)
 - **UI Primitives (`components/ui/`):**
   - `Button.tsx`, `Input.tsx`, `Modal.tsx`, `Pagination.tsx`, and barrel `index.ts`
+- **Auth Components (`components/auth/`):**
+  - `AuthViewClient.tsx` (sign-in, sign-up, forgot-password, and reset-password forms + `sanitizeRedirectTo`)
 - **Layout Chrome (`components/layout/`):**
-  - `DashboardShell.tsx`, `Sidebar.tsx`, `MobileNav.tsx`, `NavLinks.tsx`
+  - `DashboardShell.tsx`, `Sidebar.tsx`, `MobileNav.tsx`, `NavLinks.tsx`, `UserSessionControls.tsx`
 - **Feature Components (`components/users/`):**
   - `UsersToolbar.tsx` (search input and Create User trigger)
   - `UsersDirectoryClient.tsx` (interactive directory state, debounced search, sorting, pagination, CRUD modals)
@@ -69,6 +78,7 @@ Distinguishing what is currently in the repository from upcoming feature work (s
   - `db/index.ts`, `db/schema.ts`, `db/schemas/users.ts`, `db/migrations/`, `db/seeds/index.ts`
   - `services/health.service.ts`, `services/user.service.ts`
   - `lib/api/response.ts`, `lib/api/users.ts`
+  - `lib/auth/client.ts`, `lib/auth/server.ts`, `lib/auth/session.ts`
   - `lib/utils/cn.ts`, `lib/utils/formatters.ts`
   - `lib/validations/pagination.ts`, `lib/validations/user.ts`
   - `types/api.ts`, `types/user.ts`

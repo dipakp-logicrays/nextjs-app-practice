@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { NavLinks } from "./NavLinks";
+import { UserSessionControls } from "./UserSessionControls";
 
 /** Fixed desktop sidebar navigation with active route highlighting. */
 export function Sidebar() {
@@ -21,6 +22,10 @@ export function Sidebar() {
         <nav aria-label="Main Menu">
           <NavLinks />
         </nav>
+
+        <div className="mt-auto">
+          <UserSessionControls />
+        </div>
       </div>
     </aside>
   );

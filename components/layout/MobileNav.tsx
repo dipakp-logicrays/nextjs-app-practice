@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { NavLinks } from "./NavLinks";
+import { UserSessionControls } from "./UserSessionControls";
 
 /** Mobile top header bar and slide-out navigation drawer. */
 export function MobileNav() {
@@ -76,6 +77,10 @@ export function MobileNav() {
             </div>
 
             <NavLinks onNavigate={() => setIsOpen(false)} />
+
+            <div className="mt-auto">
+              <UserSessionControls onNavigate={() => setIsOpen(false)} />
+            </div>
           </nav>
         </div>
       ) : null}

@@ -6,6 +6,27 @@ const mockUsePathname = vi.fn<() => string>();
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mockUsePathname(),
+  useRouter: () => ({
+    push: vi.fn(),
+    refresh: vi.fn(),
+  }),
+}));
+
+vi.mock("@/lib/auth/client", () => ({
+  authClient: {
+    useSession: () => ({
+      data: {
+        user: {
+          id: "user-1",
+          name: "Alice Johnson",
+          email: "alice@example.com",
+        },
+        session: { id: "sess-1" },
+      },
+      isPending: false,
+    }),
+    signOut: vi.fn().mockResolvedValue({ data: { success: true }, error: null }),
+  },
 }));
 
 describe("DashboardShell", () => {
