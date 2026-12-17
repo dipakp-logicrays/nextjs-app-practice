@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# DESC: Run CI checks and deploy Preview or Production (--prod) to Vercel
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/vercel-deploy [--prod] [--skip-check] [extra-vercel-flags...]
+
+Runs \`bin/ci-check --build\` locally first, then deploys the app to Vercel
+(Preview deployment by default, or Production when \`--prod\` is passed).
+
+Options:
+  --prod         Promote deployment to production (\`vercel deploy --prod\`)
+  --skip-check   Skip local \`bin/ci-check --build\` before deploying
+
+Examples:
+  bin/vercel-deploy
+  bin/vercel-deploy --prod
+  bin/vercel-deploy --prod --skip-check
+EOF
+    exit 0 ;;
+esac
+
+SKIP_CHECK=0
+DEPLOY_ARGS=()
+for arg in "$@"; do
+  case "${arg}" in
+    --skip-check) SKIP_CHECK=1 ;;
+    *) DEPLOY_ARGS+=("${arg}") ;;
+  esac
+done
+
+if [[ "${SKIP_CHECK}" -eq 0 ]]; then
+  log_info "Running pre-deploy verification suite ..."
+  "${APP_ROOT}/bin/ci-check" --build
+  echo
+fi
+
+log_info "Deploying to Vercel ..."
+run_vercel deploy "${DEPLOY_ARGS[@]}"

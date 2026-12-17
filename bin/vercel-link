@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# DESC: Link this repository to a Vercel project
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/vercel-link [extra-vercel-flags...]
+
+Links the local workspace to a Vercel project (writes local .vercel/project.json,
+which is gitignored). Run \`bin/vercel-login\` first.
+
+Examples:
+  bin/vercel-link
+  bin/vercel-link --yes --project my-first-next-app
+EOF
+    exit 0 ;;
+esac
+
+log_info "Linking repository to Vercel project ..."
+run_vercel link "$@"

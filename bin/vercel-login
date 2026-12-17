@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# DESC: Sign in to Vercel CLI and verify active account
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/vercel-login [extra-vercel-flags...]
+
+Starts Vercel CLI authentication (browser/OAuth or device code) and confirms
+the active account with \`vercel whoami\`.
+
+Examples:
+  bin/vercel-login
+  bin/vercel-login --github
+EOF
+    exit 0 ;;
+esac
+
+log_info "Logging in to Vercel CLI ..."
+run_vercel login "$@"
+echo
+log_info "Verifying Vercel CLI account ..."
+run_vercel whoami

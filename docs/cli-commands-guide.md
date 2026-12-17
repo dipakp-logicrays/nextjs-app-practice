@@ -90,9 +90,12 @@ bin/ci-check
 ## 4. Production Deployment Workflow
 
 ### Environment Variables Required in Hosting (e.g., Vercel)
-Set these in your hosting dashboard (never commit `.env.local`):
+Set these in your hosting dashboard (never commit `.env.local`; see `.env.example`):
 - `DATABASE_URL` — Neon **pooled** connection string (used at runtime by Next.js)
 - `DATABASE_URL_UNPOOLED` — Neon **direct** connection string (used by `drizzle-kit migrate` during deploy/CI)
+- `NEON_AUTH_BASE_URL` — Neon Auth endpoint URL for your target branch
+- `NEON_AUTH_JWKS_URL` — Neon Auth JWKS URL
+- `NEON_AUTH_COOKIE_SECRET` — 32+ character random secret (`openssl rand -base64 32`) used at build time and runtime
 
 ### Standard Pre-Deploy Checklist
 
@@ -118,6 +121,21 @@ npm run start
    git checkout -b feat/add-posts
    neon checkout feat-add-posts --create
    ```
+
+---
+
+## 5. Vercel CLI Wrapper Commands (`bin/vercel-*`)
+
+See [Vercel Deployment Setup Guide](./vercel-project-setup.md) for the full step-by-step setup.
+
+| Script | Full Underlying Command | Purpose |
+| :--- | :--- | :--- |
+| `bin/vercel-login` | `vercel login` + `vercel whoami` | Authenticate Vercel CLI and show active user |
+| `bin/vercel-link` | `vercel link` | Link local workspace to a Vercel project |
+| `bin/vercel-status` | `vercel whoami` + `vercel ls` | Check account, `.vercel` link state, and deployments |
+| `bin/vercel-env-pull` | `vercel env pull` (or `vercel env ls` with `--ls`) | Pull remote env vars or list configured keys |
+| `bin/vercel-deploy` | `bin/ci-check --build` + `vercel deploy` (`--prod`) | Run checks & build, then deploy Preview or Production |
+| `bin/vercel-logs` | `vercel logs <url>` | View runtime logs for a Vercel deployment |
 2. Edit `db/schema.ts`, run `npm run db:generate` and `npm run db:migrate` against the isolated `feat-add-posts` DB branch.
 3. Test locally with `npm run dev` or `npm run db:studio`.
 4. Commit your code and `db/migrations/` files (never `.env.local` or `.neon`).

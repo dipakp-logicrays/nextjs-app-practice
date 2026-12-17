@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# DESC: Stream or inspect runtime logs for a Vercel deployment
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/vercel-logs <deployment-url-or-id> [extra-vercel-flags...]
+
+Inspects runtime logs for a Vercel deployment (\`vercel logs\`).
+Find recent deployment URLs with \`bin/vercel-status\`.
+
+Examples:
+  bin/vercel-logs https://my-first-next-app.vercel.app
+  bin/vercel-logs my-deployment-url.vercel.app --follow
+EOF
+    exit 0 ;;
+esac
+
+if [[ $# -eq 0 ]]; then
+  log_error "Deployment URL or ID is required."
+  echo "Run 'bin/vercel-status' to view recent deployments, or 'bin/vercel-logs --help'." >&2
+  exit 2
+fi
+
+log_info "Fetching Vercel deployment logs ..."
+run_vercel logs "$@"

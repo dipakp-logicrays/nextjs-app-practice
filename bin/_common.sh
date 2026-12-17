@@ -41,3 +41,11 @@ log_info()  { printf '▶ %s\n' "$*"; }
 log_ok()    { printf '✓ %s\n' "$*"; }
 log_warn()  { printf '⚠ %s\n' "$*" >&2; }
 log_error() { printf '✗ %s\n' "$*" >&2; }
+
+run_vercel() {
+  if command -v vercel >/dev/null 2>&1; then
+    vercel "$@"
+  else
+    npx --yes vercel "$@"
+  fi
+}

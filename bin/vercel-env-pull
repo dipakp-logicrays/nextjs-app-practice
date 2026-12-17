@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# DESC: Pull Vercel environment variables or list remote env keys (--ls)
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/vercel-env-pull [--ls | vercel-env-pull-flags...]
+
+Pulls configured environment variables from the linked Vercel project into
+.env.local (default), or lists remote environment variable names with --ls.
+
+Options:
+  --ls    List configured environment variables in Vercel (\`vercel env ls\`)
+
+Examples:
+  bin/vercel-env-pull
+  bin/vercel-env-pull --environment=production .env.production.local
+  bin/vercel-env-pull --ls
+EOF
+    exit 0 ;;
+  --ls)
+    shift
+    log_info "Listing Vercel environment variables ..."
+    run_vercel env ls "$@"
+    exit 0 ;;
+esac
+
+log_info "Pulling Vercel environment variables ..."
+run_vercel env pull "$@"
