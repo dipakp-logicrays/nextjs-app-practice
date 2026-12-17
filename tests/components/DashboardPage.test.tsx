@@ -10,10 +10,10 @@ describe("DashboardPage", () => {
       screen.getByRole("heading", { level: 1, name: /dashboard/i }),
     ).toBeInTheDocument();
 
-    const customersCardLink = screen.getByRole("link", {
-      name: /customers/i,
+    const usersCardLink = screen.getByRole("link", {
+      name: /users/i,
     });
-    expect(customersCardLink).toHaveAttribute("href", "/customers");
+    expect(usersCardLink).toHaveAttribute("href", "/users");
 
     // Landmark ownership belongs to DashboardShell
     expect(container.querySelector("main")).toBeNull();

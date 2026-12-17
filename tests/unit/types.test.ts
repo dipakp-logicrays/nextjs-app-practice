@@ -1,6 +1,6 @@
 import { describe, expectTypeOf, it } from "vitest";
 import type { ApiError, ApiResponse, PaginationMeta } from "@/types/api";
-import type { Customer, CustomerInput } from "@/types/customer";
+import type { UserDto, UserInput } from "@/types/user";
 
 describe("Shared TypeScript DTOs", () => {
   it("defines ApiError, PaginationMeta, and ApiResponse contracts", () => {
@@ -17,15 +17,15 @@ describe("Shared TypeScript DTOs", () => {
       totalPages: number;
     }>();
 
-    expectTypeOf<ApiResponse<Customer[], PaginationMeta>>().toEqualTypeOf<{
-      data: Customer[] | null;
+    expectTypeOf<ApiResponse<UserDto[], PaginationMeta>>().toEqualTypeOf<{
+      data: UserDto[] | null;
       meta?: PaginationMeta;
       error: ApiError | null;
     }>();
   });
 
-  it("defines Customer and CustomerInput contracts", () => {
-    expectTypeOf<Customer>().toEqualTypeOf<{
+  it("defines UserDto and UserInput contracts", () => {
+    expectTypeOf<UserDto>().toEqualTypeOf<{
       id: number | string;
       firstName: string;
       lastName: string;
@@ -37,7 +37,7 @@ describe("Shared TypeScript DTOs", () => {
       updatedAt: string;
     }>();
 
-    expectTypeOf<CustomerInput>().toEqualTypeOf<{
+    expectTypeOf<UserInput>().toEqualTypeOf<{
       firstName: string;
       lastName: string;
       dateOfBirth: string;

@@ -5,11 +5,11 @@
 Root-level Next.js App Router structure (`@/*` maps to `./*` in `tsconfig.json`, no `src/` directory):
 
 - `app/` — App Router entrypoints, layouts, global CSS tokens (`app/globals.css`)
-- `app/(dashboard)/` — Route group sharing the responsive Dashboard/Sidebar shell (`layout.tsx`, `page.tsx`, feature pages like `customers/page.tsx`)
+- `app/(dashboard)/` — Route group sharing the responsive Dashboard/Sidebar shell (`layout.tsx`, `page.tsx`, feature pages like `users/page.tsx`)
 - `app/api/` — Next.js Route Handlers (REST endpoints returning consistent JSON `{ data, meta, error }`)
 - `components/ui/` — Reusable design-system primitives (`Button`, `Input`, `Modal`, `Table`, `Pagination`)
 - `components/layout/` — Shared chrome (`Sidebar`, `MobileNav`, `PageHeader`)
-- `components/<feature>/` — Feature-specific UI components (e.g., `components/customers/`)
+- `components/<feature>/` — Feature-specific UI components (e.g., `components/users/`)
 - `db/` — Drizzle client (`db/index.ts`), schema barrel (`db/schema.ts`), and modular table schemas (`db/schemas/`)
 - `drizzle/` — Named SQL migrations (`0000_...`, `0001_...`) and `meta/` snapshots
 - `lib/api/` — Client fetchers and server API response/error helpers

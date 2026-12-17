@@ -1,26 +1,28 @@
-import { CustomersToolbar } from "@/components/customers/CustomersToolbar";
+import { UsersToolbar } from "@/components/users/UsersToolbar";
 
 const TABLE_COLUMNS = [
-  "Name",
-  "Email",
-  "Phone",
+  "#",
+  "First Name",
+  "Last Name",
   "Date of Birth",
-  "Bank Account",
+  "Phone Number",
+  "Email",
+  "B A N",
   "Actions",
 ] as const;
 
-/** Starter Customers page with header, toolbar, and empty-state containers. */
-export default function CustomersPage() {
+/** Starter Users page with header, toolbar, and empty-state containers. */
+export default function UsersPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-h2 text-neutral-900">Customers</h1>
+        <h1 className="text-h2 text-neutral-900">Users</h1>
         <p className="text-body-2 text-neutral-500">
-          Manage customer accounts and contact information.
+          Manage user accounts, contact details, and bank information.
         </p>
       </div>
 
-      <CustomersToolbar />
+      <UsersToolbar />
 
       {/* Desktop table container */}
       <div className="border-border bg-surface hidden overflow-hidden rounded-xl border shadow-xs md:block">
@@ -45,8 +47,7 @@ export default function CustomersPage() {
                   colSpan={TABLE_COLUMNS.length}
                   className="text-body-2 px-6 py-12 text-center text-neutral-500"
                 >
-                  No customers found. Click Create Customer to add your first
-                  record.
+                  No users found. Click Create User to add your first record.
                 </td>
               </tr>
             </tbody>
@@ -56,11 +57,11 @@ export default function CustomersPage() {
 
       {/* Mobile card container */}
       <div
-        data-testid="customers-mobile-container"
+        data-testid="users-mobile-container"
         className="border-border bg-surface rounded-xl border p-6 text-center shadow-xs md:hidden"
       >
         <p className="text-body-2 text-neutral-500">
-          No customers found. Tap Create Customer to add your first record.
+          No users found. Tap Create User to add your first record.
         </p>
       </div>
     </div>

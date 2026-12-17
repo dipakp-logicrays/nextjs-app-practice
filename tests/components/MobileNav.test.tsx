@@ -27,7 +27,7 @@ describe("MobileNav", () => {
       screen.queryByRole("link", { name: /dashboard/i }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: /customers/i }),
+      screen.queryByRole("link", { name: /users/i }),
     ).not.toBeInTheDocument();
 
     // Open drawer via hamburger button
@@ -35,25 +35,25 @@ describe("MobileNav", () => {
     expect(toggleButton).toHaveAttribute("aria-expanded", "true");
 
     const dashboardLink = screen.getByRole("link", { name: /dashboard/i });
-    const customersLink = screen.getByRole("link", { name: /customers/i });
+    const usersLink = screen.getByRole("link", { name: /users/i });
     expect(dashboardLink).toHaveAttribute("href", "/");
     expect(dashboardLink).toHaveAttribute("aria-current", "page");
-    expect(customersLink).toHaveAttribute("href", "/customers");
+    expect(usersLink).toHaveAttribute("href", "/users");
 
     // Close via Escape key
     fireEvent.keyDown(document, { key: "Escape" });
     expect(toggleButton).toHaveAttribute("aria-expanded", "false");
     expect(
-      screen.queryByRole("link", { name: /customers/i }),
+      screen.queryByRole("link", { name: /users/i }),
     ).not.toBeInTheDocument();
 
     // Re-open and close via nav link click
     fireEvent.click(toggleButton);
     expect(toggleButton).toHaveAttribute("aria-expanded", "true");
-    fireEvent.click(screen.getByRole("link", { name: /customers/i }));
+    fireEvent.click(screen.getByRole("link", { name: /users/i }));
     expect(toggleButton).toHaveAttribute("aria-expanded", "false");
     expect(
-      screen.queryByRole("link", { name: /customers/i }),
+      screen.queryByRole("link", { name: /users/i }),
     ).not.toBeInTheDocument();
 
     // Re-open and close via hamburger toggle

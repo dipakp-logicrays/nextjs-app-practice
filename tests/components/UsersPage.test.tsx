@@ -1,17 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import CustomersPage from "@/app/(dashboard)/customers/page";
+import UsersPage from "@/app/(dashboard)/users/page";
 
-describe("CustomersPage", () => {
-  it("renders Customers page header, Create Customer button, and Search input", () => {
-    const { container } = render(<CustomersPage />);
+describe("UsersPage", () => {
+  it("renders Users page header, Create User button, and Search input", () => {
+    const { container } = render(<UsersPage />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: /customers/i }),
+      screen.getByRole("heading", { level: 1, name: /users/i }),
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole("button", { name: /create customer/i }),
+      screen.getByRole("button", { name: /create user/i }),
     ).toBeInTheDocument();
 
     const searchInput = screen.getByPlaceholderText("Search...");
@@ -20,7 +20,7 @@ describe("CustomersPage", () => {
     // Clean empty-state table and mobile card containers ready for CRUD plan
     expect(screen.getByRole("table")).toBeInTheDocument();
     expect(
-      screen.getAllByText(/no customers/i).length,
+      screen.getAllByText(/no users/i).length,
     ).toBeGreaterThanOrEqual(1);
 
     // Landmark ownership belongs to DashboardShell

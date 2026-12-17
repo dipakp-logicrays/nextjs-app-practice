@@ -36,7 +36,7 @@ describe("DashboardShell", () => {
 
     // Desktop sidebar renders single set of nav links while mobile drawer is closed
     expect(screen.getAllByRole("link", { name: /dashboard/i })).toHaveLength(1);
-    expect(screen.getAllByRole("link", { name: /customers/i })).toHaveLength(1);
+    expect(screen.getAllByRole("link", { name: /users/i })).toHaveLength(1);
     expect(
       screen.getByRole("button", { name: /navigation menu/i }),
     ).toHaveAttribute("aria-expanded", "false");

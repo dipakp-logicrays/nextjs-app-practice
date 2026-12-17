@@ -12,7 +12,7 @@ This file is the always-on project rule file for Antigravity in `my-first-next-a
 ## Directory Structure & Separation of Concerns
 Follow the project layout documented in `.claude/architecture.md`:
 - `app/` — App Router pages, layouts, and `app/api/` Route Handlers
-- `components/` — Split into `ui/` (reusable primitives), `layout/` (sidebar/nav/header), and feature folders (e.g., `components/customers/`)
+- `components/` — Split into `ui/` (reusable primitives), `layout/` (sidebar/nav/header), and feature folders (e.g., `components/users/`)
 - `lib/` — Split into `api/` (fetch/response helpers), `utils/` (formatters, `cn`), and `validations/` (Zod schemas)
 - `services/` — Server-side business logic and Drizzle queries (do not put complex DB logic directly inside Route Handlers or React components)
 - `db/` — Drizzle client (`db/index.ts`), barrel (`db/schema.ts`), and modular table schemas (`db/schemas/`)
