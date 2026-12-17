@@ -14,22 +14,22 @@ Every core directory listed below exists in the repository and serves a single, 
 | :--- | :--- | :--- |
 | `app/` | Next.js App Router root entrypoints, global CSS, and root layout | Implemented (`layout.tsx`, `globals.css`) |
 | `app/(dashboard)/` | Route group sharing the responsive dashboard shell without adding URL segments | Implemented (`layout.tsx`, `page.tsx`, `users/page.tsx`) |
-| `app/api/` | REST Route Handlers delegating business logic to `services/` | Implemented (`health/route.ts`); upcoming (`users/`) |
+| `app/api/` | REST Route Handlers delegating business logic to `services/` | Implemented (`health/route.ts`, `users/route.ts`, `users/[id]/route.ts`) |
 | `bin/` | Executable CLI wrapper scripts for dev, DB, Neon, and checks | Implemented (`list`, `npm-*`, `db-*`, `neon-*`, `ci-check`, `health`) |
 | `components/` | Top-level React component modules grouped by layer/domain | Implemented |
 | `components/ui/` | Reusable Design System primitives and barrel export | Implemented (`Button`, `Input`, `Modal`, `Pagination`, `index.ts`); upcoming (`Table`) |
 | `components/layout/` | Shared application chrome (sidebar, mobile drawer, shell) | Implemented (`DashboardShell`, `Sidebar`, `MobileNav`, `NavLinks`); upcoming (`PageHeader`) |
-| `components/users/` | Feature-specific UI components for the Users domain | Implemented (`UsersToolbar`); upcoming CRUD table, form, and modal components |
+| `components/users/` | Feature-specific UI components for the Users domain | Implemented (`UsersToolbar`, `UsersDirectoryClient`, `UsersSummaryMetric`, `UserTable`, `UserCards`, `UserFormModal`, `DeleteUserModal`) |
 | `db/` | Drizzle client singleton, schema barrel, migrations, and seeds | Implemented (`index.ts`, `schema.ts`) |
-| `db/schemas/` | Modular Drizzle PostgreSQL table files re-exported by `db/schema.ts` | Implemented (`users.ts` — will expand in Users CRUD phase) |
-| `db/migrations/` | Generated SQL migrations (`0000_...`, `0001_...`) and `meta/` snapshots | Implemented |
+| `db/schemas/` | Modular Drizzle PostgreSQL table files re-exported by `db/schema.ts` | Implemented (`users.ts`) |
+| `db/migrations/` | Generated SQL migrations (`0000_...`, `0001_...`, `0002_...`) and `meta/` snapshots | Implemented |
 | `db/seeds/` | Idempotent database seed scripts (`npm run db:seed` / `bin/db-seed`) | Implemented (`index.ts`) |
-| `hooks/` | Shared client-side React hooks | Initialized (`.gitkeep`); upcoming (`useDebounce.ts`) |
+| `hooks/` | Shared client-side React hooks | Implemented (`useDebounce.ts`) |
 | `lib/` | Shared helper libraries grouped by concern (`api/`, `utils/`, `validations/`) | Implemented |
-| `lib/api/` | Server API response envelope helpers and upcoming client fetchers | Implemented (`response.ts`) |
+| `lib/api/` | Server API response envelope helpers and client fetchers | Implemented (`response.ts`, `users.ts`) |
 | `lib/utils/` | Pure utility functions (class merging, date/phone/BAN formatting) | Implemented (`cn.ts`, `formatters.ts`) |
-| `lib/validations/` | Zod schemas for query parameters, request payloads, and forms | Implemented (`pagination.ts`); upcoming (`user.ts`) |
-| `services/` | Server-side business logic and Drizzle database queries | Implemented (`health.service.ts`); upcoming (`user.service.ts`) |
+| `lib/validations/` | Zod schemas for query parameters, request payloads, and forms | Implemented (`pagination.ts`, `user.ts`) |
+| `services/` | Server-side business logic and Drizzle database queries | Implemented (`health.service.ts`, `user.service.ts`) |
 | `types/` | Shared TypeScript interfaces, DTOs, and API contracts | Implemented (`api.ts`, `user.ts`) |
 | `tests/` | Automated Vitest test suites mirroring the source tree | Implemented (`setup.ts`) |
 | `tests/unit/` | Node-environment unit tests for `lib/`, `services/`, `types/`, and docs | Implemented |
@@ -49,30 +49,33 @@ Distinguishing what is currently in the repository from upcoming feature work (s
   - `app/layout.tsx` (loads `Geist` and `Geist_Mono`, sets root metadata)
   - `app/globals.css` (Tailwind CSS v4 + Design System tokens and typography utilities)
   - `app/(dashboard)/layout.tsx` (wraps dashboard views in `DashboardShell`)
-  - `app/(dashboard)/page.tsx` (Dashboard overview page)
-  - `app/(dashboard)/users/page.tsx` (Starter Users page with header, toolbar, and desktop/mobile empty states)
+  - `app/(dashboard)/page.tsx` (Dashboard overview page with `<Suspense>`-wrapped `<UsersSummaryMetric />`)
+  - `app/(dashboard)/users/page.tsx` (Users directory page rendering `UsersDirectoryClient`)
   - `app/api/health/route.ts` (`GET /api/health` database connectivity check)
+  - `app/api/users/route.ts` (`GET`, `POST` `/api/users`)
+  - `app/api/users/[id]/route.ts` (`GET`, `PATCH`, `DELETE` `/api/users/:id`)
 - **UI Primitives (`components/ui/`):**
   - `Button.tsx`, `Input.tsx`, `Modal.tsx`, `Pagination.tsx`, and barrel `index.ts`
 - **Layout Chrome (`components/layout/`):**
   - `DashboardShell.tsx`, `Sidebar.tsx`, `MobileNav.tsx`, `NavLinks.tsx`
 - **Feature Components (`components/users/`):**
   - `UsersToolbar.tsx` (search input and Create User trigger)
+  - `UsersDirectoryClient.tsx` (interactive directory state, debounced search, sorting, pagination, CRUD modals)
+  - `UsersSummaryMetric.tsx` (async Server Component displaying live user count)
+  - `UserTable.tsx`, `UserCards.tsx`, `UserFormModal.tsx`, `DeleteUserModal.tsx`
+- **Hooks (`hooks/`):**
+  - `useDebounce.ts`
 - **Data, Services, Validations, Utilities & Types:**
   - `db/index.ts`, `db/schema.ts`, `db/schemas/users.ts`, `db/migrations/`, `db/seeds/index.ts`
-  - `services/health.service.ts`
-  - `lib/api/response.ts`
+  - `services/health.service.ts`, `services/user.service.ts`
+  - `lib/api/response.ts`, `lib/api/users.ts`
   - `lib/utils/cn.ts`, `lib/utils/formatters.ts`
-  - `lib/validations/pagination.ts`
+  - `lib/validations/pagination.ts`, `lib/validations/user.ts`
   - `types/api.ts`, `types/user.ts`
 
-### Upcoming (Users CRUD & Shared Enhancements)
+### Upcoming (Shared Enhancements)
 
 - **UI & Layout:** `components/ui/Table.tsx`, `components/layout/PageHeader.tsx`
-- **Users Feature UI (`components/users/`):** user data table, mobile card list, create/edit modal form, delete confirmation dialog
-- **Hooks (`hooks/`):** `hooks/useDebounce.ts` (and any feature-specific query hooks)
-- **Database & Services:** Extending `db/schemas/users.ts` (`firstName`, `lastName`, `dateOfBirth`, `phoneNumber`, `bankAccountNumber`, `updatedAt`), `services/user.service.ts`, numbered Drizzle migration in `db/migrations/`
-- **Validations & API Routes:** `lib/validations/user.ts`, `app/api/users/route.ts`, `app/api/users/[id]/route.ts`, and optional client fetcher module under `lib/api/`
 
 ---
 
