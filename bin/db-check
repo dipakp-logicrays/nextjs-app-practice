@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# DESC: Verify Drizzle schema and migration snapshots stay in sync
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/db-check
+
+Runs \`npx drizzle-kit check\` to verify db/schema.ts matches db/migrations/ snapshots.
+
+Examples:
+  bin/db-check
+EOF
+    exit 0 ;;
+esac
+
+log_info "Checking Drizzle schema vs migration snapshots ..."
+exec npx drizzle-kit check "$@"

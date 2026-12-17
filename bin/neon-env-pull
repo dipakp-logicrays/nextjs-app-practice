@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# DESC: Pull Neon env vars for the active branch into .env.local
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/neon-env-pull [extra-neon-flags...]
+
+Pulls Neon environment variables (DATABASE_URL, DATABASE_URL_UNPOOLED, etc.)
+for the currently linked branch into .env.local.
+
+Examples:
+  bin/neon-env-pull
+EOF
+    exit 0 ;;
+esac
+
+log_info "Pulling Neon environment variables ..."
+exec neon env pull "$@"

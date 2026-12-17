@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# DESC: Run ESLint check — pass --fix to auto-fix issues (npm run lint)
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/npm-lint [--fix] [extra-eslint-flags...]
+
+Runs ESLint across the repository via \`npm run lint\`.
+
+Options:
+  --fix     Auto-fix fixable lint issues in place
+
+Examples:
+  bin/npm-lint
+  bin/npm-lint --fix
+  bin/npm-lint app/ components/
+EOF
+    exit 0 ;;
+esac
+
+if [[ "${1:-}" == "--fix" ]]; then
+  shift
+  log_info "Running ESLint with --fix ..."
+  exec npm run lint -- --fix "$@"
+fi
+
+log_info "Running ESLint ..."
+exec npm run lint -- "$@"

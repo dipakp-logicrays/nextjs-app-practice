@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# DESC: List every bin/ command with a short description
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/list
+
+Lists every executable in bin/ along with a short description read
+from its '# DESC:' header comment. Use 'bin/<command> --help' for
+detailed usage of any individual command.
+EOF
+    exit 0 ;;
+esac
+
+if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
+  BOLD=$'\033[1m'; DIM=$'\033[2m'
+  YELLOW=$'\033[33m'; GREEN=$'\033[32m'; CYAN=$'\033[36m'
+  RESET=$'\033[0m'
+else
+  BOLD=""; DIM=""; YELLOW=""; GREEN=""; CYAN=""; RESET=""
+fi
+
+BIN_DIR="${APP_ROOT}/bin"
+
+printf '%bmy-first-next-app CLI%b %b1.0.0%b\n\n' "${BOLD}" "${RESET}" "${DIM}" "${RESET}"
+printf '%bUsage:%b\n' "${YELLOW}" "${RESET}"
+printf '  bin/<command> [options] [arguments]\n\n'
+printf '%bOptions:%b\n' "${YELLOW}" "${RESET}"
+printf '  %b-h, --help%b        Display help for any command\n\n' "${GREEN}" "${RESET}"
+printf '%bAvailable commands:%b\n' "${YELLOW}" "${RESET}"
+
+MAX_NAME_LEN=0
+declare -a NAMES
+declare -a DESCS
+
+shopt -s nullglob
+for f in "${BIN_DIR}"/*; do
+  name="$(basename "${f}")"
+  case "${name}" in
+    _*|.*|*.md|*.txt) continue ;;
+  esac
+  [[ -x "${f}" && -f "${f}" ]] || continue
+
+  desc=$(grep -m1 '^# DESC:' "${f}" 2>/dev/null | sed 's/^# DESC:[[:space:]]*//' || true)
+  desc="${desc:-(no description)}"
+
+  NAMES+=("${name}")
+  DESCS+=("${desc}")
+  (( ${#name} > MAX_NAME_LEN )) && MAX_NAME_LEN=${#name}
+done
+shopt -u nullglob
+
+if (( ${#NAMES[@]} == 0 )); then
+  log_warn "No executable commands found in ${BIN_DIR}"
+  exit 0
+fi
+
+padding=$((MAX_NAME_LEN + 2))
+
+CMD_GROUPS=(
+  "npm-|App & Quality (npm)"
+  "db-|Database & Migrations (Drizzle)"
+  "neon-|Neon Postgres (CLI)"
+  "ci-|Checks & Verification (CI)"
+)
+
+sorted_idx=$(for i in "${!NAMES[@]}"; do printf '%s\t%s\n' "${NAMES[$i]}" "$i"; done | sort)
+
+declare -A SHOWN
+print_row() { printf '  %b%-*s%b %s\n' "${GREEN}" "${padding}" "${NAMES[$1]}" "${RESET}" "${DESCS[$1]}"; }
+
+for g in "${CMD_GROUPS[@]}"; do
+  prefix="${g%%|*}"; title="${g#*|}"
+  rows=""
+  while IFS=$'\t' read -r nm idx; do
+    [[ -n "$nm" && "$nm" == ${prefix}* ]] || continue
+    rows+="${idx}"$'\n'
+    SHOWN[$idx]=1
+  done <<< "${sorted_idx}"
+  [[ -n "$rows" ]] || continue
+  printf '\n%b%s%b\n' "${YELLOW}" "${title}" "${RESET}"
+  while IFS= read -r idx; do [[ -n "$idx" ]] && print_row "$idx"; done <<< "$rows"
+done
+
+other=""
+while IFS=$'\t' read -r nm idx; do
+  [[ -n "$nm" ]] || continue
+  [[ -n "${SHOWN[$idx]:-}" ]] && continue
+  other+="${idx}"$'\n'
+done <<< "${sorted_idx}"
+if [[ -n "${other//[$'\n']/}" ]]; then
+  printf '\n%b%s%b\n' "${YELLOW}" "Other" "${RESET}"
+  while IFS= read -r idx; do [[ -n "$idx" ]] && print_row "$idx"; done <<< "$other"
+fi
+
+printf '\n%bFor per-command help:%b  %bbin/<command> --help%b\n' "${DIM}" "${RESET}" "${CYAN}" "${RESET}"

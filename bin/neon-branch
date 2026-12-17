@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# DESC: List, switch, or create Neon database branches
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/neon-branch [<branch-name>] [--create]
+
+Without arguments, lists all branches in the linked Neon project.
+With <branch-name>, checks out that branch into .neon and pulls its env vars.
+
+Options:
+  --create    Create the branch if it does not exist yet (applies neon.ts TTL policy)
+
+Examples:
+  bin/neon-branch
+  bin/neon-branch dev --create
+  bin/neon-branch production
+EOF
+    exit 0 ;;
+esac
+
+if [[ $# -eq 0 ]]; then
+  log_info "Listing Neon branches ..."
+  exec neon branches list
+fi
+
+log_info "Checking out Neon branch '$1' ..."
+exec neon checkout "$@"

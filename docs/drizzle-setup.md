@@ -51,7 +51,7 @@ if (!migrationUrl) {
 
 export default defineConfig({
   schema: "./db/schema.ts",
-  out: "./drizzle",
+  out: "./db/migrations",
   dialect: "postgresql",
   dbCredentials: {
     url: migrationUrl,
@@ -142,6 +142,7 @@ Added Drizzle commands to `package.json`:
   "db:generate": "drizzle-kit generate",
   "db:migrate": "drizzle-kit migrate",
   "db:push": "drizzle-kit push",
+  "db:seed": "tsx db/seeds/index.ts",
   "db:studio": "drizzle-kit studio"
 }
 ```
@@ -150,21 +151,21 @@ Added Drizzle commands to `package.json`:
 
 ## Step 6: Generate & Apply Your First Migration
 
-1. Generate a named SQL migration file into `drizzle/`:
+1. Generate a named SQL migration file into `db/migrations/`:
 
    ```bash
-   npm run db:generate -- --name=create_users_table
+   npm run db:generate -- --name=create_users_table   # or: bin/db-generate create_users_table
    ```
 
-   This generates `drizzle/0000_create_users_table.sql` creating the `users` table. Always pass `--name=<meaningful_name>` so migration files stay descriptive instead of using random generated words.
+   This generates `db/migrations/0000_create_users_table.sql` creating the `users` table. Always pass `--name=<meaningful_name>` so migration files stay descriptive instead of using random generated words.
 
 2. Apply the migration to Neon:
 
    ```bash
-   npm run db:migrate
+   npm run db:migrate   # or: bin/db-migrate
    ```
 
-   This applies pending SQL files in `drizzle/` and records them in Neon's `drizzle.__drizzle_migrations` table.
+   This applies pending SQL files in `db/migrations/` and records them in Neon's `drizzle.__drizzle_migrations` table.
 
 ---
 
@@ -233,22 +234,22 @@ Run:
 npm run db:generate -- --name=add_password_to_users
 ```
 
-This creates/updates three things inside `drizzle/`:
-- **New SQL file:** `drizzle/0001_add_password_to_users.sql` (contains `ALTER TABLE "users" ADD COLUMN ...;`)
-- **Snapshot:** `drizzle/meta/0001_snapshot.json` (used by Drizzle to diff future changes)
-- **Journal:** `drizzle/meta/_journal.json` (registers the migration order and name)
+This creates/updates three things inside `db/migrations/`:
+- **New SQL file:** `db/migrations/0001_add_password_to_users.sql` (contains `ALTER TABLE "users" ADD COLUMN ...;`)
+- **Snapshot:** `db/migrations/meta/0001_snapshot.json` (used by Drizzle to diff future changes)
+- **Journal:** `db/migrations/meta/_journal.json` (registers the migration order and name)
 
 #### Step 3: Review the Generated SQL File
-Open `drizzle/0001_add_password_to_users.sql` and verify the SQL matches what you expect before running it against Neon.
+Open `db/migrations/0001_add_password_to_users.sql` and verify the SQL matches what you expect before running it against Neon.
 
 #### Step 4: Apply the Migration to Neon
-*(Optional: switch to a dev Neon branch first with `neon checkout dev --create` to test safely before `production`.)*
+*(Optional: switch to a dev Neon branch first with `bin/neon-branch dev --create` to test safely before `production`.)*
 
 ```bash
-npm run db:migrate
+npm run db:migrate   # or: bin/db-migrate
 ```
 
-Drizzle executes only unapplied SQL files from `drizzle/` using `DATABASE_URL_UNPOOLED` and records them in Neon's `drizzle.__drizzle_migrations` table.
+Drizzle executes only unapplied SQL files from `db/migrations/` using `DATABASE_URL_UNPOOLED` and records them in Neon's `drizzle.__drizzle_migrations` table.
 
 #### Step 5: Verify Locally
 ```bash

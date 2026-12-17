@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# DESC: Check local Next.js server & Neon DB connectivity via GET /api/health
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/health [port]
+
+Probes GET http://localhost:<port>/api/health (default port: ${APP_PORT}).
+
+Examples:
+  bin/health
+  bin/health 3001
+EOF
+    exit 0 ;;
+esac
+
+PORT="${1:-${APP_PORT}}"
+URL="http://localhost:${PORT}/api/health"
+
+log_info "Checking ${URL} ..."
+if ! response=$(curl -fsS "${URL}" 2>&1); then
+  log_error "Health check failed (${URL}): ${response}"
+  log_warn "Is the Next.js server running? Start it with: bin/npm-dev"
+  exit 1
+fi
+
+printf '%s\n' "${response}"
+log_ok "Health endpoint is healthy."

@@ -15,13 +15,15 @@ Every core directory listed below exists in the repository and serves a single, 
 | `app/` | Next.js App Router root entrypoints, global CSS, and root layout | Implemented (`layout.tsx`, `globals.css`) |
 | `app/(dashboard)/` | Route group sharing the responsive dashboard shell without adding URL segments | Implemented (`layout.tsx`, `page.tsx`, `users/page.tsx`) |
 | `app/api/` | REST Route Handlers delegating business logic to `services/` | Implemented (`health/route.ts`); upcoming (`users/`) |
+| `bin/` | Executable CLI wrapper scripts for dev, DB, Neon, and checks | Implemented (`list`, `npm-*`, `db-*`, `neon-*`, `ci-check`, `health`) |
 | `components/` | Top-level React component modules grouped by layer/domain | Implemented |
 | `components/ui/` | Reusable Design System primitives and barrel export | Implemented (`Button`, `Input`, `Modal`, `Pagination`, `index.ts`); upcoming (`Table`) |
 | `components/layout/` | Shared application chrome (sidebar, mobile drawer, shell) | Implemented (`DashboardShell`, `Sidebar`, `MobileNav`, `NavLinks`); upcoming (`PageHeader`) |
 | `components/users/` | Feature-specific UI components for the Users domain | Implemented (`UsersToolbar`); upcoming CRUD table, form, and modal components |
-| `db/` | Drizzle client singleton, schema barrel, and modular table definitions | Implemented (`index.ts`, `schema.ts`) |
+| `db/` | Drizzle client singleton, schema barrel, migrations, and seeds | Implemented (`index.ts`, `schema.ts`) |
 | `db/schemas/` | Modular Drizzle PostgreSQL table files re-exported by `db/schema.ts` | Implemented (`users.ts` — will expand in Users CRUD phase) |
-| `drizzle/` | Generated SQL migrations (`0000_...`, `0001_...`) and `meta/` snapshots | Implemented |
+| `db/migrations/` | Generated SQL migrations (`0000_...`, `0001_...`) and `meta/` snapshots | Implemented |
+| `db/seeds/` | Idempotent database seed scripts (`npm run db:seed` / `bin/db-seed`) | Implemented (`index.ts`) |
 | `hooks/` | Shared client-side React hooks | Initialized (`.gitkeep`); upcoming (`useDebounce.ts`) |
 | `lib/` | Shared helper libraries grouped by concern (`api/`, `utils/`, `validations/`) | Implemented |
 | `lib/api/` | Server API response envelope helpers and upcoming client fetchers | Implemented (`response.ts`) |
@@ -57,7 +59,7 @@ Distinguishing what is currently in the repository from upcoming feature work (s
 - **Feature Components (`components/users/`):**
   - `UsersToolbar.tsx` (search input and Create User trigger)
 - **Data, Services, Validations, Utilities & Types:**
-  - `db/index.ts`, `db/schema.ts`, `db/schemas/users.ts`
+  - `db/index.ts`, `db/schema.ts`, `db/schemas/users.ts`, `db/migrations/`, `db/seeds/index.ts`
   - `services/health.service.ts`
   - `lib/api/response.ts`
   - `lib/utils/cn.ts`, `lib/utils/formatters.ts`
@@ -69,7 +71,7 @@ Distinguishing what is currently in the repository from upcoming feature work (s
 - **UI & Layout:** `components/ui/Table.tsx`, `components/layout/PageHeader.tsx`
 - **Users Feature UI (`components/users/`):** user data table, mobile card list, create/edit modal form, delete confirmation dialog
 - **Hooks (`hooks/`):** `hooks/useDebounce.ts` (and any feature-specific query hooks)
-- **Database & Services:** Extending `db/schemas/users.ts` (`firstName`, `lastName`, `dateOfBirth`, `phoneNumber`, `bankAccountNumber`, `updatedAt`), `services/user.service.ts`, numbered Drizzle migration in `drizzle/`
+- **Database & Services:** Extending `db/schemas/users.ts` (`firstName`, `lastName`, `dateOfBirth`, `phoneNumber`, `bankAccountNumber`, `updatedAt`), `services/user.service.ts`, numbered Drizzle migration in `db/migrations/`
 - **Validations & API Routes:** `lib/validations/user.ts`, `app/api/users/route.ts`, `app/api/users/[id]/route.ts`, and optional client fetcher module under `lib/api/`
 
 ---
@@ -143,8 +145,8 @@ export interface ApiResponse<T, M = Record<string, unknown>> {
 
 When adding a new feature module such as **Users CRUD**, follow this end-to-end slice across directories:
 
-1. **Database (`db/` & `drizzle/`):**
-   - Extend `db/schemas/users.ts` (re-exported by `db/schema.ts`), and generate a named migration with `npm run db:generate -- --name=extend_users_profile_fields`.
+1. **Database (`db/`):**
+   - Extend `db/schemas/users.ts` (re-exported by `db/schema.ts`), and generate a named migration in `db/migrations/` with `npm run db:generate -- --name=extend_users_profile_fields` (`bin/db-generate`).
 2. **Types & Validation (`types/` & `lib/validations/`):**
    - Reuse/extend DTOs in `types/user.ts` and add Zod input schemas in `lib/validations/user.ts` alongside `paginationSchema` in `lib/validations/pagination.ts`.
 3. **Service Layer (`services/`):**

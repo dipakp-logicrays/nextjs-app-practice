@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# DESC: Run Vitest tests (default parallel; supports --watch, --coverage, --serial)
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/npm-test [--watch | --coverage | --serial] [vitest-args...]
+
+Runs the Vitest test suite.
+
+Options:
+  --watch      Run Vitest in watch mode
+  --coverage   Run Vitest with V8 code coverage report
+  --serial     Disable file parallelism (--no-file-parallelism) for debugging
+
+Examples:
+  bin/npm-test
+  bin/npm-test --coverage
+  bin/npm-test --serial tests/unit/formatters.test.ts
+  bin/npm-test tests/components/Button.test.tsx
+EOF
+    exit 0 ;;
+esac
+
+case "${1:-}" in
+  --watch)
+    shift
+    log_info "Running Vitest in watch mode ..."
+    exec npm run test:watch -- "$@"
+    ;;
+  --coverage)
+    shift
+    log_info "Running Vitest with coverage ..."
+    exec npm run test:coverage -- "$@"
+    ;;
+  --serial)
+    shift
+    log_info "Running Vitest sequentially ..."
+    exec npx vitest run --no-file-parallelism "$@"
+    ;;
+  *)
+    log_info "Running Vitest suite ..."
+    exec npx vitest run "$@"
+    ;;
+esac

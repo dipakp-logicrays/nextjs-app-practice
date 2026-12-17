@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# DESC: Run Drizzle database seed scripts (npm run db:seed)
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/db-seed [extra-args...]
+
+Runs \`npm run db:seed\` (executes db/seeds/index.ts via tsx).
+
+Examples:
+  bin/db-seed
+EOF
+    exit 0 ;;
+esac
+
+log_info "Running database seed script (db/seeds/index.ts) ..."
+exec npm run db:seed -- "$@"

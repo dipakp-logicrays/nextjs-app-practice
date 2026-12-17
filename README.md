@@ -27,6 +27,7 @@ Project setup, architecture, and reference guides live in `docs/`:
 - [Directory Structure & Architecture Conventions](docs/directory-structure.md) — folder layout, naming/import rules, Design System tokens, API response envelope, and feature extension guide.
 - [Neon Local Setup Guide](docs/neon-project-setup.md) — Neon CLI authentication, branch workflow, and environment variable setup.
 - [Drizzle ORM Setup Guide](docs/drizzle-setup.md) — Drizzle + Neon Postgres configuration, pooled vs. direct connections, and migration workflow.
+- [Database Workflow & `bin/` Scripts Guide](docs/database-workflow.md) — step-by-step guide for creating tables, updating/removing columns, seeding, and `bin/` -> full command reference.
 - [CLI Commands Guide](docs/cli-commands-guide.md) — day-to-day commands for Next.js development, Drizzle migrations, Neon, and testing.
 
 ## Learn More

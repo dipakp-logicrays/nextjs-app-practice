@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# DESC: Run TypeScript type-check (npx tsc --noEmit)
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/npm-typecheck [--typegen] [extra-tsc-flags...]
+
+Runs \`npx tsc --noEmit\` across the project.
+
+Options:
+  --typegen   Run \`npx next typegen\` before \`tsc --noEmit\` (useful after adding/moving routes)
+
+Examples:
+  bin/npm-typecheck
+  bin/npm-typecheck --typegen
+EOF
+    exit 0 ;;
+esac
+
+if [[ "${1:-}" == "--typegen" ]]; then
+  shift
+  log_info "Regenerating Next.js route types ..."
+  npx next typegen
+fi
+
+log_info "Running TypeScript type-check ..."
+exec npx tsc --noEmit "$@"
