@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, Activity, Users } from "lucide-react";
+import { Activity, ArrowRight, Users } from "lucide-react";
+import { UsersSummaryMetric } from "@/components/users/UsersSummaryMetric";
 
 /** Root Dashboard overview page rendered inside the dashboard shell. */
 export default function DashboardPage() {
@@ -28,7 +30,18 @@ export default function DashboardPage() {
           </div>
 
           <div className="mt-5">
-            <h2 className="text-h5 text-neutral-900">Users</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-h5 text-neutral-900">Users</h2>
+              <Suspense
+                fallback={
+                  <span className="bg-neutral-100 text-caption inline-flex items-center rounded-full px-2.5 py-1 font-medium text-neutral-500">
+                    Loading users...
+                  </span>
+                }
+              >
+                <UsersSummaryMetric />
+              </Suspense>
+            </div>
             <p className="text-body-2 mt-1 text-neutral-500">
               Browse, search, and manage user directory records.
             </p>
