@@ -36,4 +36,14 @@ bin/neon-branch
 bin/neon-branch dev --create
 bin/neon-env-pull
 bin/neon-inspect
+
+# Vercel Deployment CLI
+bin/vercel-login
+bin/vercel-link
+bin/vercel-status
+bin/vercel-env-pull
+bin/vercel-env-pull --ls
+bin/vercel-deploy
+bin/vercel-deploy --prod
+bin/vercel-logs <deployment-url>
 ```

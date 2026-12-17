@@ -65,6 +65,7 @@ CMD_GROUPS=(
   "npm-|App & Quality (npm)"
   "db-|Database & Migrations (Drizzle)"
   "neon-|Neon Postgres (CLI)"
+  "vercel-|Vercel Deployment (CLI)"
   "ci-|Checks & Verification (CI)"
 )
 

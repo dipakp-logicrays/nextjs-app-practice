@@ -17,7 +17,7 @@ Every core directory listed below exists in the repository and serves a single, 
 | `app/auth/` | Public authentication route segments (`sign-in`, `sign-up`, `forgot-password`, `reset-password`) | Implemented (`[path]/page.tsx`) |
 | `app/api/` | REST Route Handlers delegating business logic to `services/` | Implemented (`health/route.ts`, `users/route.ts`, `users/[id]/route.ts`) |
 | `app/api/auth/` | Neon Auth catch-all API Route Handler | Implemented (`[...path]/route.ts`) |
-| `bin/` | Executable CLI wrapper scripts for dev, DB, Neon, and checks | Implemented (`list`, `npm-*`, `db-*`, `neon-*`, `ci-check`, `health`) |
+| `bin/` | Executable CLI wrapper scripts for dev, DB, Neon, Vercel, and checks | Implemented (`list`, `npm-*`, `db-*`, `neon-*`, `vercel-*`, `ci-check`, `health`) |
 | `components/` | Top-level React component modules grouped by layer/domain | Implemented |
 | `components/ui/` | Reusable Design System primitives and barrel export | Implemented (`Button`, `Input`, `Modal`, `Pagination`, `index.ts`); upcoming (`Table`) |
 | `components/auth/` | Client-side authentication form views and redirect sanitization helpers | Implemented (`AuthViewClient`) |
