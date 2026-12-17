@@ -13,7 +13,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard },
-  { label: "Customers", href: "/customers", icon: Users },
+  { label: "Users", href: "/users", icon: Users },
 ];
 
 export function isRouteActive(pathname: string, href: string): boolean {

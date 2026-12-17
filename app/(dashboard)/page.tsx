@@ -14,7 +14,7 @@ export default function DashboardPage() {
 
       <section aria-label="Navigation cards" className="grid gap-6 sm:grid-cols-2">
         <Link
-          href="/customers"
+          href="/users"
           className="border-border bg-surface group flex flex-col justify-between rounded-xl border p-6 shadow-xs transition-colors hover:border-primary-300 hover:bg-primary-50/30"
         >
           <div className="flex items-start justify-between gap-4">
@@ -28,9 +28,9 @@ export default function DashboardPage() {
           </div>
 
           <div className="mt-5">
-            <h2 className="text-h5 text-neutral-900">Customers</h2>
+            <h2 className="text-h5 text-neutral-900">Users</h2>
             <p className="text-body-2 mt-1 text-neutral-500">
-              Browse, search, and manage customer directory records.
+              Browse, search, and manage user directory records.
             </p>
           </div>
         </Link>

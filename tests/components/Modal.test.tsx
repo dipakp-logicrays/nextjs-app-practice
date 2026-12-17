@@ -10,10 +10,10 @@ describe("Modal", () => {
       <Modal
         isOpen={false}
         onClose={onClose}
-        title="Delete Customer"
+        title="Delete User"
         footer={<button type="button">Confirm</button>}
       >
-        <p>Are you sure you want to delete this customer?</p>
+        <p>Are you sure you want to delete this user?</p>
       </Modal>,
     );
 
@@ -23,24 +23,24 @@ describe("Modal", () => {
       <Modal
         isOpen={true}
         onClose={onClose}
-        title="Delete Customer"
+        title="Delete User"
         footer={<button type="button">Confirm</button>}
       >
-        <p>Are you sure you want to delete this customer?</p>
+        <p>Are you sure you want to delete this user?</p>
       </Modal>,
     );
 
-    const dialog = screen.getByRole("dialog", { name: "Delete Customer" });
+    const dialog = screen.getByRole("dialog", { name: "Delete User" });
     expect(dialog).toBeInTheDocument();
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(
-      screen.getByText("Are you sure you want to delete this customer?"),
+      screen.getByText("Are you sure you want to delete this user?"),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Confirm" })).toBeInTheDocument();
 
     // Clicking inside dialog content should not close the modal
     fireEvent.click(
-      screen.getByText("Are you sure you want to delete this customer?"),
+      screen.getByText("Are you sure you want to delete this user?"),
     );
     expect(onClose).not.toHaveBeenCalled();
 
@@ -58,8 +58,8 @@ describe("Modal", () => {
 
     // Listener is cleaned up when closed
     rerender(
-      <Modal isOpen={false} onClose={onClose} title="Delete Customer">
-        <p>Are you sure you want to delete this customer?</p>
+      <Modal isOpen={false} onClose={onClose} title="Delete User">
+        <p>Are you sure you want to delete this user?</p>
       </Modal>,
     );
     fireEvent.keyDown(document, { key: "Escape" });

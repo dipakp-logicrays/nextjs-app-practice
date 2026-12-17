@@ -25,10 +25,10 @@ npx tsc --noEmit
 - Never commit `.env*` or `.neon`
 
 ## Naming Conventions
-- React components & types/interfaces: `PascalCase` (e.g., `CustomerTable.tsx`, `CustomerFormData`)
-- Functions, methods, hooks, variables: `camelCase` (`useDebounce.ts`, `getCustomers`)
+- React components & types/interfaces: `PascalCase` (e.g., `UserTable.tsx`, `UserFormData`)
+- Functions, methods, hooks, variables: `camelCase` (`useDebounce.ts`, `getUsers`)
 - Constants & env keys: `SCREAMING_SNAKE_CASE`
-- Non-component files & folders: `kebab-case` (e.g., `customer.service.ts`, `date-format.ts`)
+- Non-component files & folders: `kebab-case` (e.g., `user.service.ts`, `date-format.ts`)
 - Drizzle migrations: numbered descriptive names via `npm run db:generate -- --name=<snake_case_description>`
 
 ## Code & Security Rules

@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Company Dashboard",
-  description: "Responsive customer management and operations dashboard",
+  description: "Responsive user management and operations dashboard",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -8,12 +8,12 @@ describe("Button", () => {
 
     const { rerender } = render(
       <Button variant="primary" className="custom-btn" onClick={handleClick}>
-        Create Customer
+        Create User
       </Button>,
     );
 
     const primaryButton = screen.getByRole("button", {
-      name: "Create Customer",
+      name: "Create User",
     });
     expect(primaryButton).toBeInTheDocument();
     expect(primaryButton).toHaveClass("bg-primary-600", "custom-btn");

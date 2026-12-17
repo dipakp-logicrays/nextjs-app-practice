@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Plus, Search } from "lucide-react";
 import { Button, Input } from "@/components/ui";
 
-/** Interactive toolbar for customer search and create trigger. */
-export function CustomersToolbar() {
+/** Interactive toolbar for user search and create trigger. */
+export function UsersToolbar() {
   const [searchQuery, setSearchQuery] = useState("");
 
   return (
@@ -16,14 +16,14 @@ export function CustomersToolbar() {
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
           placeholder="Search..."
-          aria-label="Search customers"
+          aria-label="Search users"
           leadingIcon={<Search className="h-4 w-4" />}
         />
       </div>
 
       <Button variant="primary" className="shrink-0">
         <Plus className="h-4 w-4" aria-hidden="true" />
-        <span>Create Customer</span>
+        <span>Create User</span>
       </Button>
     </div>
   );

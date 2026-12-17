@@ -13,7 +13,7 @@ describe("Sidebar", () => {
     mockUsePathname.mockReset();
   });
 
-  it("highlights the active navigation link for Dashboard and Customers in Sidebar", () => {
+  it("highlights the active navigation link for Dashboard and Users in Sidebar", () => {
     mockUsePathname.mockReturnValue("/");
     const { rerender } = render(<Sidebar />);
 
@@ -21,25 +21,25 @@ describe("Sidebar", () => {
     expect(screen.getByText("Main Menu")).toBeInTheDocument();
 
     const dashboardLink = screen.getByRole("link", { name: /dashboard/i });
-    const customersLink = screen.getByRole("link", { name: /customers/i });
+    const usersLink = screen.getByRole("link", { name: /users/i });
 
     expect(dashboardLink).toHaveAttribute("href", "/");
-    expect(customersLink).toHaveAttribute("href", "/customers");
+    expect(usersLink).toHaveAttribute("href", "/users");
     expect(dashboardLink).toHaveAttribute("aria-current", "page");
     expect(dashboardLink).toHaveClass("bg-primary-50", "text-primary-600");
-    expect(customersLink).not.toHaveAttribute("aria-current");
-    expect(customersLink).not.toHaveClass("bg-primary-50");
+    expect(usersLink).not.toHaveAttribute("aria-current");
+    expect(usersLink).not.toHaveClass("bg-primary-50");
 
-    mockUsePathname.mockReturnValue("/customers");
+    mockUsePathname.mockReturnValue("/users");
     rerender(<Sidebar />);
 
-    const activeCustomersLink = screen.getByRole("link", { name: /customers/i });
+    const activeUsersLink = screen.getByRole("link", { name: /users/i });
     const inactiveDashboardLink = screen.getByRole("link", {
       name: /dashboard/i,
     });
 
-    expect(activeCustomersLink).toHaveAttribute("aria-current", "page");
-    expect(activeCustomersLink).toHaveClass("bg-primary-50", "text-primary-600");
+    expect(activeUsersLink).toHaveAttribute("aria-current", "page");
+    expect(activeUsersLink).toHaveClass("bg-primary-50", "text-primary-600");
     expect(inactiveDashboardLink).not.toHaveAttribute("aria-current");
     expect(inactiveDashboardLink).not.toHaveClass("bg-primary-50");
   });
