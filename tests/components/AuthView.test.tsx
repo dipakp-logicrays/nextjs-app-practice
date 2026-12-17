@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AuthPage, { generateStaticParams } from "@/app/auth/[path]/page";
+import { AuthPageContent } from "@/components/auth/AuthPageContent";
 import { AuthViewClient } from "@/components/auth/AuthViewClient";
 
 const mockPush = vi.fn();
@@ -233,8 +235,14 @@ describe("AuthView", () => {
     ]);
 
     await expect(
-      AuthPage({ params: Promise.resolve({ path: "unknown-route" }) }),
+      AuthPageContent({ params: Promise.resolve({ path: "unknown-route" }) }),
     ).rejects.toThrow("NEXT_NOT_FOUND");
     expect(mockNotFound).toHaveBeenCalled();
+
+    const pageElement = AuthPage({
+      params: Promise.resolve({ path: "sign-in" }),
+    });
+    expect(pageElement.type).toBe("main");
+    expect(pageElement.props.children.type).toBe(Suspense);
   });
 });

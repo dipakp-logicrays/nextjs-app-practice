@@ -1,20 +1,8 @@
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
 import {
-  AuthViewClient,
-  type AuthPath,
-} from "@/components/auth/AuthViewClient";
-
-const SUPPORTED_AUTH_PATHS: readonly AuthPath[] = [
-  "sign-in",
-  "sign-up",
-  "forgot-password",
-  "reset-password",
-];
-
-function isAuthPath(value: string): value is AuthPath {
-  return (SUPPORTED_AUTH_PATHS as readonly string[]).includes(value);
-}
+  AuthPageContent,
+  SUPPORTED_AUTH_PATHS,
+} from "@/components/auth/AuthPageContent";
 
 /** Pre-renders all supported authentication route segments under Next.js cacheComponents. */
 export function generateStaticParams() {
@@ -26,13 +14,7 @@ export interface AuthPageProps {
 }
 
 /** Server Component page for `/auth/[path]` authentication flows. */
-export default async function AuthPage({ params }: AuthPageProps) {
-  const { path } = await params;
-
-  if (!isAuthPath(path)) {
-    notFound();
-  }
-
+export default function AuthPage({ params }: AuthPageProps) {
   return (
     <main className="bg-background flex min-h-screen items-center justify-center px-4 py-12">
       <Suspense
@@ -42,7 +24,7 @@ export default async function AuthPage({ params }: AuthPageProps) {
           </div>
         }
       >
-        <AuthViewClient path={path} />
+        <AuthPageContent params={params} />
       </Suspense>
     </main>
   );
