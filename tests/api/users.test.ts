@@ -9,6 +9,7 @@ import {
   GET as getUserHandler,
   PATCH as patchUserHandler,
 } from "@/app/api/users/[id]/route";
+import { requireAuthenticatedUser } from "@/lib/auth/session";
 import {
   DuplicateEmailError,
   createUser,
@@ -19,6 +20,10 @@ import {
 } from "@/services/user.service";
 import type { PaginationMeta } from "@/types/api";
 import type { UserDto } from "@/types/user";
+
+vi.mock("@/lib/auth/session", () => ({
+  requireAuthenticatedUser: vi.fn(),
+}));
 
 vi.mock("@/services/user.service", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/services/user.service")>();
@@ -44,9 +49,121 @@ const sampleUser: UserDto = {
   updatedAt: "2026-01-01T00:00:00.000Z",
 };
 
+const authenticatedSession: NonNullable<
+  Awaited<ReturnType<typeof requireAuthenticatedUser>>
+> = {
+  user: {
+    id: "auth-user-1",
+    email: "admin@example.com",
+    name: "Admin User",
+    emailVerified: true,
+    banned: false,
+    createdAt: new Date("2026-01-01T00:00:00.000Z"),
+    updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+  },
+  session: {
+    id: "session-1",
+    userId: "auth-user-1",
+    token: "token-1",
+    expiresAt: new Date("2026-12-31T00:00:00.000Z"),
+    createdAt: new Date("2026-01-01T00:00:00.000Z"),
+    updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+  },
+};
+
 describe("/api/users route handlers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(requireAuthenticatedUser).mockResolvedValue(authenticatedSession);
+  });
+
+  it("returns 401 Unauthorized for unauthenticated GET and POST /api/users requests", async () => {
+    vi.mocked(requireAuthenticatedUser).mockResolvedValue(null);
+
+    const getRes = await listUsersHandler(
+      new NextRequest("http://localhost/api/users?page=0")
+    );
+    expect(getRes.status).toBe(401);
+    await expect(getRes.json()).resolves.toEqual({
+      data: null,
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Authentication required",
+      },
+    });
+
+    const postRes = await createUserHandler(
+      new NextRequest("http://localhost/api/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{bad-json",
+      })
+    );
+    expect(postRes.status).toBe(401);
+    await expect(postRes.json()).resolves.toEqual({
+      data: null,
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Authentication required",
+      },
+    });
+
+    expect(listUsers).not.toHaveBeenCalled();
+    expect(createUser).not.toHaveBeenCalled();
+  });
+
+  it("returns 401 Unauthorized for unauthenticated GET, PATCH, and DELETE /api/users/[id] requests", async () => {
+    vi.mocked(requireAuthenticatedUser).mockResolvedValue(null);
+    const context = { params: Promise.resolve({ id: "abc" }) };
+
+    const getRes = await getUserHandler(
+      new NextRequest("http://localhost/api/users/abc"),
+      context
+    );
+    expect(getRes.status).toBe(401);
+    await expect(getRes.json()).resolves.toEqual({
+      data: null,
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Authentication required",
+      },
+    });
+
+    const patchRes = await patchUserHandler(
+      new NextRequest("http://localhost/api/users/abc", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: "{bad-json",
+      }),
+      context
+    );
+    expect(patchRes.status).toBe(401);
+    await expect(patchRes.json()).resolves.toEqual({
+      data: null,
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Authentication required",
+      },
+    });
+
+    const deleteRes = await deleteUserHandler(
+      new NextRequest("http://localhost/api/users/abc", {
+        method: "DELETE",
+      }),
+      context
+    );
+    expect(deleteRes.status).toBe(401);
+    await expect(deleteRes.json()).resolves.toEqual({
+      data: null,
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Authentication required",
+      },
+    });
+
+    expect(getUserById).not.toHaveBeenCalled();
+    expect(updateUser).not.toHaveBeenCalled();
+    expect(deleteUser).not.toHaveBeenCalled();
   });
 
   it("returns paginated users and meta from GET /api/users", async () => {
