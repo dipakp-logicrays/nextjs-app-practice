@@ -1,6 +1,7 @@
 import { type NextRequest } from "next/server";
 import { z } from "zod";
 import { errorResponse, successResponse } from "@/lib/api/response";
+import { requireAuthenticatedUser } from "@/lib/auth/session";
 import { createUserSchema, userQuerySchema } from "@/lib/validations/user";
 import {
   DuplicateEmailError,
@@ -8,11 +9,26 @@ import {
   listUsers,
 } from "@/services/user.service";
 
+function unauthorizedResponse() {
+  return errorResponse(
+    {
+      code: "UNAUTHORIZED",
+      message: "Authentication required",
+    },
+    401
+  );
+}
+
 /**
  * GET /api/users
  * Returns a paginated, searchable, and sortable list of users.
  */
 export async function GET(request: NextRequest) {
+  const sessionUser = await requireAuthenticatedUser();
+  if (!sessionUser) {
+    return unauthorizedResponse();
+  }
+
   const rawQuery = Object.fromEntries(request.nextUrl.searchParams.entries());
   const parsed = userQuerySchema.safeParse(rawQuery);
 
@@ -46,6 +62,11 @@ export async function GET(request: NextRequest) {
  * Validates and creates a new user record.
  */
 export async function POST(request: NextRequest) {
+  const sessionUser = await requireAuthenticatedUser();
+  if (!sessionUser) {
+    return unauthorizedResponse();
+  }
+
   let payload: unknown;
   try {
     payload = await request.json();

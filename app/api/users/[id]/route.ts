@@ -1,6 +1,7 @@
 import { type NextRequest } from "next/server";
 import { z } from "zod";
 import { errorResponse, successResponse } from "@/lib/api/response";
+import { requireAuthenticatedUser } from "@/lib/auth/session";
 import { updateUserSchema } from "@/lib/validations/user";
 import {
   DuplicateEmailError,
@@ -27,6 +28,16 @@ function parsePositiveInt32(rawId: string): number | null {
   }
 
   return parsed;
+}
+
+function unauthorizedResponse() {
+  return errorResponse(
+    {
+      code: "UNAUTHORIZED",
+      message: "Authentication required",
+    },
+    401
+  );
 }
 
 function invalidIdResponse() {
@@ -76,6 +87,11 @@ async function resolveUserId(
  * Retrieves a single user by numeric ID.
  */
 export async function GET(_request: NextRequest, context: RouteContext) {
+  const sessionUser = await requireAuthenticatedUser();
+  if (!sessionUser) {
+    return unauthorizedResponse();
+  }
+
   const resolved = await resolveUserId(context);
   if ("response" in resolved) {
     return resolved.response;
@@ -98,6 +114,11 @@ export async function GET(_request: NextRequest, context: RouteContext) {
  * Partially updates an existing user by numeric ID.
  */
 export async function PATCH(request: NextRequest, context: RouteContext) {
+  const sessionUser = await requireAuthenticatedUser();
+  if (!sessionUser) {
+    return unauthorizedResponse();
+  }
+
   const resolved = await resolveUserId(context);
   if ("response" in resolved) {
     return resolved.response;
@@ -155,6 +176,11 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
  * Deletes an existing user by numeric ID.
  */
 export async function DELETE(_request: NextRequest, context: RouteContext) {
+  const sessionUser = await requireAuthenticatedUser();
+  if (!sessionUser) {
+    return unauthorizedResponse();
+  }
+
   const resolved = await resolveUserId(context);
   if ("response" in resolved) {
     return resolved.response;
