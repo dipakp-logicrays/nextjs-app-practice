@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# DESC: Build the Next.js production bundle (npm run build)
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/npm-build [extra-next-build-flags...]
+
+Runs \`npm run build\` to create an optimized Next.js production build.
+
+Examples:
+  bin/npm-build
+EOF
+    exit 0 ;;
+esac
+
+log_info "Building Next.js production bundle ..."
+exec npm run build "$@"

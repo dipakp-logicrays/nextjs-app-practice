@@ -22,7 +22,7 @@ describe("Vitest and project setup", () => {
 
   it("keeps Drizzle schema consistent with existing migration snapshots", () => {
     const projectRoot = process.cwd();
-    const journalPath = path.join(projectRoot, "drizzle/meta/_journal.json");
+    const journalPath = path.join(projectRoot, "db/migrations/meta/_journal.json");
     const journal = JSON.parse(readFileSync(journalPath, "utf8")) as {
       entries: Array<{ idx: number; tag: string }>;
     };
@@ -30,7 +30,7 @@ describe("Vitest and project setup", () => {
     const snapshotPrefix = String(latestEntry.idx).padStart(4, "0");
     const snapshotPath = path.join(
       projectRoot,
-      `drizzle/meta/${snapshotPrefix}_snapshot.json`,
+      `db/migrations/meta/${snapshotPrefix}_snapshot.json`,
     );
     const snapshot = JSON.parse(readFileSync(snapshotPath, "utf8")) as {
       tables: Record<

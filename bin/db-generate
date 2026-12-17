@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# DESC: Generate a named Drizzle SQL migration from db/schema.ts
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help|"")
+    cat <<EOF
+Usage: bin/db-generate <migration-name> [extra-drizzle-kit-flags...]
+
+Generates a named SQL migration file in db/migrations/ from db/schema.ts.
+Always uses --name so migration filenames stay descriptive.
+
+Examples:
+  bin/db-generate add_user_profile_fields
+  bin/db-generate create_posts_table
+EOF
+    if [[ -z "${1:-}" ]]; then
+      exit 1
+    fi
+    exit 0 ;;
+esac
+
+MIGRATION_NAME="$1"
+shift
+
+if [[ "${MIGRATION_NAME}" == -* ]]; then
+  log_error "First argument must be a snake_case migration name, not a flag (${MIGRATION_NAME})."
+  log_error "  e.g. bin/db-generate add_user_profile_fields"
+  exit 1
+fi
+
+log_info "Generating Drizzle migration '${MIGRATION_NAME}' ..."
+exec npm run db:generate -- --name="${MIGRATION_NAME}" "$@"

@@ -39,14 +39,14 @@ git checkout -b <type>/<short-desc>
 
 ## Core Principles
 
-- Follow clean separation of concerns: UI (`app/`, `components/`), validation (`lib/validations/`), business logic (`services/`), and persistence (`db/`).
+- Follow clean separation of concerns: UI (`app/`, `components/`), validation (`lib/validations/`), business logic (`services/`), and persistence (`db/`, `db/migrations/`, `db/seeds/`).
 - Wrap dynamic uncached Server Component DB queries in `<Suspense>` for `cacheComponents: true`.
 - Never expose sensitive fields (like `users.password`) or `.env*` secrets.
 - Always generate named Drizzle migrations (`npm run db:generate -- --name=...`).
 
 ## Project Structure
 
-Root-level layout (`@/*` -> `./*`): `app/` (routes + `app/api/`), `components/` (`ui/`, `layout/`, feature folders), `db/` (`index.ts`, `schema.ts`, `schemas/`), `drizzle/`, `lib/` (`api/`, `utils/`, `validations/`), `services/`, `hooks/`, `types/`, `tests/`, and `docs/`.
+Root-level layout (`@/*` -> `./*`): `app/` (routes + `app/api/`), `bin/` (CLI wrapper scripts), `components/` (`ui/`, `layout/`, feature folders), `db/` (`index.ts`, `schema.ts`, `schemas/`, `migrations/`, `seeds/`), `lib/` (`api/`, `utils/`, `validations/`), `services/`, `hooks/`, `types/`, `tests/`, and `docs/`.
 
 ## Commands
 

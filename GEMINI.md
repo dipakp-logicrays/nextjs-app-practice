@@ -15,7 +15,7 @@ Follow the project layout documented in `.claude/architecture.md`:
 - `components/` — Split into `ui/` (reusable primitives), `layout/` (sidebar/nav/header), and feature folders (e.g., `components/users/`)
 - `lib/` — Split into `api/` (fetch/response helpers), `utils/` (formatters, `cn`), and `validations/` (Zod schemas)
 - `services/` — Server-side business logic and Drizzle queries (do not put complex DB logic directly inside Route Handlers or React components)
-- `db/` — Drizzle client (`db/index.ts`), barrel (`db/schema.ts`), and modular table schemas (`db/schemas/`)
+- `db/` — Drizzle client (`db/index.ts`), barrel (`db/schema.ts`), table schemas (`db/schemas/`), SQL migrations (`db/migrations/`), and seed scripts (`db/seeds/`)
 - `hooks/` — Client-side React hooks
 - `types/` — Shared TypeScript interfaces and DTOs
 - `tests/` — Automated tests mirroring source folders (`unit/`, `api/`, `components/`)
@@ -25,7 +25,7 @@ Follow the project layout documented in `.claude/architecture.md`:
 2. **Cache Components:** `cacheComponents: true` is enabled in `next.config.ts`. Wrap dynamic uncached Server Component DB reads in `<Suspense>` (and do not export `runtime = 'edge'`).
 3. **Server vs Client:** Default to Server Components; add `"use client"` only on interactive leaf components.
 4. **Neon Connections:** Use pooled `DATABASE_URL` in `db/index.ts` and direct `DATABASE_URL_UNPOOLED` in `drizzle.config.ts`. Keep `dns.setDefaultResultOrder("ipv4first")` in both so Node avoids IPv6 `EAFNOSUPPORT` errors on hosts without IPv6 routing.
-5. **Named Migrations:** Always generate descriptive Drizzle migrations with `npm run db:generate -- --name=<snake_case_name>`, review the SQL under `drizzle/`, then run `npm run db:migrate`.
+5. **Named Migrations:** Always generate descriptive Drizzle migrations with `npm run db:generate -- --name=<snake_case_name>`, review the SQL under `db/migrations/`, then run `npm run db:migrate`.
 6. **Secrets & Sensitive Data:** Never print, log, or commit values from `.env*` or `.neon`. Never return sensitive columns (e.g., `users.password`) in API responses or client props.
 
 ## Quality, Testing & Planning Workflow

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# DESC: Push Drizzle schema directly to Neon without migration files (npm run db:push)
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/db-push [extra-drizzle-kit-flags...]
+
+Pushes db/schema.ts directly to Neon without generating SQL migration files.
+Best suited for rapid prototyping on a development branch.
+
+Examples:
+  bin/db-push
+EOF
+    exit 0 ;;
+esac
+
+log_info "Pushing Drizzle schema directly to Neon ..."
+exec npm run db:push "$@"

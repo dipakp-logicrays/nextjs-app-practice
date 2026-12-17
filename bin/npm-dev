@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# DESC: Start the Next.js development server (npm run dev)
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/npm-dev [extra-next-dev-flags...]
+
+Starts the Next.js development server using \`npm run dev\` (Turbopack).
+
+Examples:
+  bin/npm-dev
+  bin/npm-dev -- --port 3001
+EOF
+    exit 0 ;;
+esac
+
+log_info "Starting Next.js dev server ..."
+exec npm run dev "$@"

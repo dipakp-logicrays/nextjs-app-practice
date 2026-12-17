@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# DESC: Show linked Neon project, branch, and authenticated account status
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/neon-status
+
+Displays the active Neon account (\`neon me\`) and linked project/branch status (\`neon status\`).
+
+Examples:
+  bin/neon-status
+EOF
+    exit 0 ;;
+esac
+
+log_info "Checking Neon CLI account ..."
+neon me
+echo
+log_info "Checking Neon project status ..."
+exec neon status

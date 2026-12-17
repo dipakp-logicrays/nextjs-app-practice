@@ -1,6 +1,6 @@
 # CLI Commands Guide (Development, DB Schema, Migrations, Neon & Deployment)
 
-Quick reference of the day-to-day commands used in `my-first-next-app`.
+Quick reference of the day-to-day commands used in `my-first-next-app` (also available as short `bin/` wrappers—run `bin/list` to view all commands).
 
 ---
 
@@ -20,24 +20,25 @@ Quick reference of the day-to-day commands used in `my-first-next-app`.
 
 | Command | Purpose | When to use |
 | :--- | :--- | :--- |
-| `npm run db:generate -- --name=<name>` | Generate a descriptively named SQL migration in `drizzle/` from `db/schema.ts` | After editing `db/schema.ts` (e.g., `--name=add_password_to_users`) |
-| `npm run db:migrate` | Apply pending SQL migrations from `drizzle/` to Neon | Standard workflow for dev branches & production deploys |
-| `npm run db:push` | Push `db/schema.ts` directly to Neon without creating SQL files | Quick prototyping on a personal `dev` branch |
-| `npm run db:studio` | Launch Drizzle Studio (visual web UI to view/edit rows) | Inspecting or seeding data locally |
+| `npm run db:generate -- --name=<name>` | Generate a descriptively named SQL migration in `db/migrations/` from `db/schema.ts` | After editing `db/schemas/*.ts` (or `bin/db-generate <name>`) |
+| `npm run db:migrate` | Apply pending SQL migrations from `db/migrations/` to Neon | Standard workflow for dev branches & production deploys (or `bin/db-migrate`) |
+| `npm run db:push` | Push `db/schema.ts` directly to Neon without creating SQL files | Quick prototyping on a personal `dev` branch (or `bin/db-push`) |
+| `npm run db:seed` | Run database seed script (`db/seeds/index.ts`) | Seeding initial or demo records (or `bin/db-seed`) |
+| `npm run db:studio` | Launch Drizzle Studio (visual web UI to view/edit rows) | Inspecting or seeding data locally (or `bin/db-studio`) |
 
 ### Typical Schema Change Workflow
 
 ```bash
-# 1. Edit db/schema.ts
+# 1. Edit db/schemas/*.ts
 # 2. Generate a named SQL migration
-npm run db:generate -- --name=describe_your_change
+bin/db-generate describe_your_change
 
-# 3. Inspect generated SQL under drizzle/
+# 3. Inspect generated SQL under db/migrations/
 # 4. Apply migration to your active Neon branch
-npm run db:migrate
+bin/db-migrate
 
-# 5. Verify with TypeScript + build
-npx tsc --noEmit
+# 5. Verify with lint, TypeScript, Drizzle check, and tests
+bin/ci-check
 ```
 
 ---
@@ -119,7 +120,7 @@ npm run start
    ```
 2. Edit `db/schema.ts`, run `npm run db:generate` and `npm run db:migrate` against the isolated `feat-add-posts` DB branch.
 3. Test locally with `npm run dev` or `npm run db:studio`.
-4. Commit your code and `drizzle/` migration files (never `.env.local` or `.neon`).
+4. Commit your code and `db/migrations/` files (never `.env.local` or `.neon`).
 5. Run `npm run db:migrate` against `production` when deploying, then switch back locally:
    ```bash
    neon checkout production

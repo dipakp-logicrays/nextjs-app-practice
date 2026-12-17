@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# DESC: Run read-only Neon database diagnostics (table-sizes, index-sizes, locks, etc.)
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/neon-inspect [check] [extra-neon-flags...]
+
+Runs \`neon inspect db <check>\` with IPv4-first DNS ordering.
+Defaults to \`table-sizes\` when no check is specified.
+
+Common checks:
+  table-sizes            Show table and relation sizes (default)
+  index-sizes            Show index sizes
+  unused-indexes         Find unused indexes
+  seq-scans              Show tables with frequent sequential scans
+  long-running-queries   Show queries running 5+ minutes
+  locks                  Show active Postgres locks
+  outliers               Show queries consuming most total time
+  calls                  Show most frequently executed queries
+
+Examples:
+  bin/neon-inspect
+  bin/neon-inspect index-sizes
+  bin/neon-inspect locks
+EOF
+    exit 0 ;;
+esac
+
+CHECK="${1:-table-sizes}"
+if [[ $# -gt 0 ]]; then
+  shift
+fi
+
+log_info "Running Neon inspect check '${CHECK}' ..."
+NODE_OPTIONS="--dns-result-order=ipv4first ${NODE_OPTIONS:-}" exec neon inspect db "${CHECK}" "$@"

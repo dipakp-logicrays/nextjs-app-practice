@@ -20,7 +20,7 @@ npx tsc --noEmit
 ## Pre-commit Checks
 - Run `npm run lint` before commits
 - Run `npx tsc --noEmit` before commits
-- Run `npx drizzle-kit check` when `db/` or `drizzle/` changed
+- Run `npx drizzle-kit check` when `db/` changed
 - All tests must pass (`npx vitest run`)
 - Never commit `.env*` or `.neon`
 

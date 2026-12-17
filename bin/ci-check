@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# DESC: Run full local verification suite (lint, typecheck, drizzle check, tests, optional --build)
+
+# shellcheck disable=SC1091
+source "$(dirname "$0")/_common.sh"
+
+case "${1:-}" in
+  -h|--help)
+    cat <<EOF
+Usage: bin/ci-check [--build]
+
+Runs the full pre-commit verification pipeline in order:
+  1. ESLint (npm run lint)
+  2. TypeScript check (npx next typegen && npx tsc --noEmit)
+  3. Drizzle schema snapshot check (npx drizzle-kit check)
+  4. Vitest test suite (npx vitest run)
+  5. Optional Next.js production build (with --build)
+
+Options:
+  --build   Also run \`npm run build\` at the end
+
+Examples:
+  bin/ci-check
+  bin/ci-check --build
+EOF
+    exit 0 ;;
+esac
+
+RUN_BUILD=0
+if [[ "${1:-}" == "--build" ]]; then
+  RUN_BUILD=1
+elif [[ $# -gt 0 ]]; then
+  log_error "Unknown option: $1"
+  exit 2
+fi
+
+log_info "1/4 Running ESLint ..."
+npm run lint
+
+log_info "2/4 Running Next.js typegen & TypeScript check ..."
+npx next typegen
+npx tsc --noEmit
+
+log_info "3/4 Running Drizzle schema check ..."
+npx drizzle-kit check
+
+log_info "4/4 Running Vitest suite ..."
+npx vitest run
+
+if [[ "${RUN_BUILD}" -eq 1 ]]; then
+  log_info "5/5 Running Next.js production build ..."
+  npm run build
+fi
+
+log_ok "All checks passed."
