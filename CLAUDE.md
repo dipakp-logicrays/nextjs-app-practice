@@ -33,7 +33,8 @@ git checkout -b <type>/<short-desc>
 
 - **Language**: TypeScript `^5` (Node.js `22.24.0`, `strict: true`)
 - **Framework**: Next.js `16.5.3` (App Router, `cacheComponents: true`, Tailwind CSS `4.3.3`)
-- **Database**: Neon Postgres + Drizzle ORM `0.45.4` (`pg`, `drizzle-kit`)
+- **Database & Auth**: Neon Postgres + Drizzle ORM `0.45.4` (`pg`, `drizzle-kit`) + Neon Auth (`@neon/auth` Managed Better Auth)
+- **Hosting**: Vercel (GitHub integration + `vercel.json` + `bin/vercel-*` CLI wrappers)
 - **Testing**: Vitest + `@testing-library/react` (target 80% coverage)
 - **Linting**: ESLint `^10` (`eslint-config-next`)
 
@@ -46,7 +47,7 @@ git checkout -b <type>/<short-desc>
 
 ## Project Structure
 
-Root-level layout (`@/*` -> `./*`): `app/` (routes + `app/api/`), `bin/` (CLI wrapper scripts), `components/` (`ui/`, `layout/`, feature folders), `db/` (`index.ts`, `schema.ts`, `schemas/`, `migrations/`, `seeds/`), `lib/` (`api/`, `utils/`, `validations/`), `services/`, `hooks/`, `types/`, `tests/`, and `docs/`.
+Root-level layout (`@/*` -> `./*`): `app/` (pages, `(dashboard)/`, `auth/`, `api/`, `api/auth/`), `proxy.ts`, `bin/` (`npm-*`, `db-*`, `neon-*`, `vercel-*`, `ci-check`, `list`), `components/` (`ui/`, `auth/`, `layout/`, `users/`), `db/` (`index.ts`, `schema.ts`, `schemas/`, `migrations/`, `seeds/`), `lib/` (`api/`, `auth/`, `utils/`, `validations/`), `services/`, `hooks/`, `types/`, `tests/`, `docs/`, `vercel.json`, and `.env.example`.
 
 ## Commands
 
@@ -70,7 +71,17 @@ npm run db:migrate
 - Keep `AGENTS.md` Next.js-managed blocks intact; Antigravity workspace rules live in `GEMINI.md`.
 - Validate all API request bodies and query params with Zod.
 - Keep `db/index.ts` using pooled `DATABASE_URL` and `drizzle.config.ts` using `DATABASE_URL_UNPOOLED`.
-- Run `npm run lint`, `npx tsc --noEmit`, and tests before committing.
+- Keep `@neon/auth` client (`createAuthClient()` in `lib/auth/client.ts`) zero-arg, never call `betterAuth()` directly, and enforce `requireAuthenticatedUser()` inside protected `/api/*` handlers independently of `proxy.ts`.
+- Wrap `await params` and `useSearchParams()` inside `<Suspense>` (required by `cacheComponents: true`).
+- Run `./bin/ci-check --build` (or `npm run lint`, `npx tsc --noEmit`, tests, and build) before committing or deploying.
+
+## Vercel Deployment & Hosting Rules
+
+- **Production build & verification gate:** Always verify with `./bin/ci-check --build` (or `./bin/vercel-deploy --prod`) before deploying to Vercel Production (`vercel.json` runs `npm ci` and `npm run build`).
+- **Required Vercel environment variables:** Ensure `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, and `NEON_AUTH_COOKIE_SECRET` (32+ chars — required at both build time and runtime by `createNeonAuth()`) are set in Vercel Environment Variables and match `.env.example`.
+- **Database migrations run explicitly:** Vercel builds do not run schema migrations; run `./bin/db-migrate` against the production Neon branch before promoting changes that depend on new tables or columns.
+- **Neon Auth trusted domains:** Any new Vercel production or preview domain must be registered on Neon Auth (`neon neon-auth domain add https://<origin>`, scheme included, no trailing slash).
+- **Local secrets & state:** Never commit `.env.local`, `.neon`, or `.vercel/` (only non-secret `.env.example` and `vercel.json` are tracked). See `docs/vercel-project-setup.md` and `docs/deployment.md`.
 
 ## Git & GitHub Rules
 

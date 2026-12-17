@@ -51,13 +51,14 @@ Distinguishing what is currently in the repository from upcoming feature work (s
 
 - **App Router, Auth Proxy & Routes:**
   - `proxy.ts` (root Next.js proxy guarding protected dashboard/API routes via Neon Auth middleware while allowing `/api/health` and `/auth/*`)
+  - `vercel.json`, `.env.example`, `neon.ts` (Vercel build config, non-secret env template, and Neon IaC config)
   - `app/layout.tsx` (loads `Geist` and `Geist_Mono`, sets root metadata)
   - `app/globals.css` (Tailwind CSS v4 + Design System tokens and typography utilities)
   - `app/(dashboard)/layout.tsx` (wraps dashboard views in `DashboardShell`)
   - `app/(dashboard)/page.tsx` (Dashboard overview page with `<Suspense>`-wrapped `<UsersSummaryMetric />`)
   - `app/(dashboard)/users/page.tsx` (Users directory page rendering `UsersDirectoryClient`)
   - `app/auth/[path]/page.tsx` (statically generated auth routes for `sign-in`, `sign-up`, `forgot-password`, `reset-password` with `<Suspense>`)
-  - `app/api/auth/[...path]/route.ts` (Neon Auth HTTP handler for `GET` and `POST`)
+  - `app/api/auth/[...path]/route.ts` (Neon Auth HTTP handler exporting `GET`, `POST`, `PUT`, `DELETE`, `PATCH`)
   - `app/api/health/route.ts` (`GET /api/health` database connectivity check)
   - `app/api/users/route.ts` (`GET`, `POST` `/api/users`)
   - `app/api/users/[id]/route.ts` (`GET`, `PATCH`, `DELETE` `/api/users/:id`)
@@ -65,6 +66,7 @@ Distinguishing what is currently in the repository from upcoming feature work (s
   - `Button.tsx`, `Input.tsx`, `Modal.tsx`, `Pagination.tsx`, and barrel `index.ts`
 - **Auth Components (`components/auth/`):**
   - `AuthViewClient.tsx` (sign-in, sign-up, forgot-password, and reset-password forms + `sanitizeRedirectTo`)
+  - `AuthPageContent.tsx` (async Server Component resolving `params` inside `<Suspense>`)
 - **Layout Chrome (`components/layout/`):**
   - `DashboardShell.tsx`, `Sidebar.tsx`, `MobileNav.tsx`, `NavLinks.tsx`, `UserSessionControls.tsx`
 - **Feature Components (`components/users/`):**
@@ -154,23 +156,21 @@ export interface ApiResponse<T, M = Record<string, unknown>> {
 
 ---
 
-## How Upcoming Feature Modules Plug In (Users CRUD Example)
+## How New Feature Modules Plug In (Example Pattern)
 
-When adding a new feature module such as **Users CRUD**, follow this end-to-end slice across directories:
+When adding a new feature module (following the same architecture as **Users CRUD**), build across directories in this order:
 
 1. **Database (`db/`):**
-   - Extend `db/schemas/users.ts` (re-exported by `db/schema.ts`), and generate a named migration in `db/migrations/` with `npm run db:generate -- --name=extend_users_profile_fields` (`bin/db-generate`).
+   - Create `db/schemas/<entity>.ts` (re-exported by `db/schema.ts`), and generate a named migration in `db/migrations/` with `bin/db-generate <migration_name>`.
 2. **Types & Validation (`types/` & `lib/validations/`):**
-   - Reuse/extend DTOs in `types/user.ts` and add Zod input schemas in `lib/validations/user.ts` alongside `paginationSchema` in `lib/validations/pagination.ts`.
+   - Add DTOs in `types/` and Zod input/query schemas in `lib/validations/` reusing `paginationSchema`.
 3. **Service Layer (`services/`):**
-   - Implement `services/user.service.ts` for Drizzle queries, pagination, search filtering, sorting, and uniqueness checks (always omitting `users.password` from returned projections).
+   - Implement `services/<entity>.service.ts` for Drizzle queries, pagination, search filtering, sorting, and uniqueness checks (explicitly omitting any sensitive columns).
 4. **API Route Handlers (`app/api/`):**
-   - Create `app/api/users/route.ts` (`GET`, `POST`) and `app/api/users/[id]/route.ts` (`GET`, `PATCH`, `DELETE`) using Zod validation, `user.service.ts`, and `successResponse` / `errorResponse`.
+   - Add protected Route Handlers using `requireAuthenticatedUser()` (`lib/auth/session.ts`), Zod validation, service calls, and `successResponse` / `errorResponse`.
 5. **Hooks & UI Components (`hooks/`, `components/`):**
-   - Add `hooks/useDebounce.ts` for search input debouncing.
-   - Add `Table.tsx` to `components/ui/` (and export from `components/ui/index.ts`) and `PageHeader.tsx` to `components/layout/`.
-   - Expand `components/users/` beyond `UsersToolbar.tsx` with table, mobile card, form modal, and delete confirmation components.
-6. **Dashboard Page (`app/(dashboard)/users/page.tsx`):**
-   - Wire Server Component data loading (wrapped in `<Suspense>` when performing dynamic uncached DB reads with `cacheComponents: true`) and interactive client leaves.
+   - Add interactive client components and shared primitives in `components/ui/` / `components/layout/`.
+6. **Dashboard Page (`app/(dashboard)/`):**
+   - Wire Server Component data loading (wrapped in `<Suspense>` when performing dynamic uncached reads under `cacheComponents: true`) and interactive client leaves.
 7. **Tests (`tests/`):**
    - Add unit tests in `tests/unit/`, Route Handler tests in `tests/api/`, and component/page tests in `tests/components/`.

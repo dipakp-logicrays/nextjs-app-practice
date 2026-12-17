@@ -121,12 +121,19 @@ npm run start
    git checkout -b feat/add-posts
    neon checkout feat-add-posts --create
    ```
+2. Edit `db/schemas/*.ts` (re-exported by `db/schema.ts`), run `bin/db-generate` and `bin/db-migrate` against the isolated `feat-add-posts` DB branch.
+3. Test locally with `npm run dev` or `npm run db:studio`.
+4. Commit your code and `db/migrations/` files (never `.env.local` or `.neon`).
+5. Run `bin/db-migrate` against `production` when deploying, then switch back locally:
+   ```bash
+   neon checkout production
+   ```
 
 ---
 
 ## 5. Vercel CLI Wrapper Commands (`bin/vercel-*`)
 
-See [Vercel Deployment Setup Guide](./vercel-project-setup.md) for the full step-by-step setup.
+See [Vercel Deployment Setup Guide](./vercel-project-setup.md) and [End-to-End Deployment Guide](./deployment.md) for the full setup and release steps.
 
 | Script | Full Underlying Command | Purpose |
 | :--- | :--- | :--- |
@@ -136,10 +143,3 @@ See [Vercel Deployment Setup Guide](./vercel-project-setup.md) for the full step
 | `bin/vercel-env-pull` | `vercel env pull` (or `vercel env ls` with `--ls`) | Pull remote env vars or list configured keys |
 | `bin/vercel-deploy` | `bin/ci-check --build` + `vercel deploy` (`--prod`) | Run checks & build, then deploy Preview or Production |
 | `bin/vercel-logs` | `vercel logs <url>` | View runtime logs for a Vercel deployment |
-2. Edit `db/schema.ts`, run `npm run db:generate` and `npm run db:migrate` against the isolated `feat-add-posts` DB branch.
-3. Test locally with `npm run dev` or `npm run db:studio`.
-4. Commit your code and `db/migrations/` files (never `.env.local` or `.neon`).
-5. Run `npm run db:migrate` against `production` when deploying, then switch back locally:
-   ```bash
-   neon checkout production
-   ```

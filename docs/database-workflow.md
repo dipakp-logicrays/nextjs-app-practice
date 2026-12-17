@@ -43,6 +43,17 @@ Every script in `bin/` loads `.env` / `.env.local` automatically and runs from t
 | `./bin/health [port]` | `curl -fsS http://localhost:<port>/api/health` | Probe running app & Neon database connectivity |
 | `./bin/list` | *(bash discovery)* | Display all executable `bin/` commands grouped by category |
 
+### Vercel Deployment (`bin/vercel-*`)
+
+| `bin/` Script | Full Underlying Command Executed | Purpose |
+| :--- | :--- | :--- |
+| `./bin/vercel-login` | `vercel login` + `vercel whoami` | Authenticate Vercel CLI and show active account |
+| `./bin/vercel-link` | `vercel link` | Link local workspace to a Vercel project (writes gitignored `.vercel/`) |
+| `./bin/vercel-status` | `vercel whoami` + `.vercel` check + `vercel ls` | Check Vercel account, link state, and recent deployments |
+| `./bin/vercel-env-pull [--ls]` | `vercel env pull` (or `vercel env ls` with `--ls`) | Pull remote Vercel env vars locally or list remote keys |
+| `./bin/vercel-deploy [--prod]` | `./bin/ci-check --build` + `vercel deploy` (`--prod`) | Run checks & build, then deploy Preview or Production |
+| `./bin/vercel-logs <url>` | `vercel logs <url>` | Inspect runtime logs for a Vercel deployment |
+
 ---
 
 ## Part 2: Step-by-Step Database Change Guides
@@ -75,8 +86,8 @@ Every script in `bin/` loads `.env` / `.env.local` automatically and runs from t
    ```bash
    ./bin/db-generate create_posts_table
    ```
-   *(Creates `db/migrations/0002_create_posts_table.sql`, updates `db/migrations/meta/_journal.json`, and saves `0002_snapshot.json`.)*
-4. **Review the generated SQL** in `db/migrations/0002_create_posts_table.sql`.
+   *(Creates `db/migrations/0003_create_posts_table.sql`, updates `db/migrations/meta/_journal.json`, and saves `0003_snapshot.json`.)*
+4. **Review the generated SQL** in `db/migrations/0003_create_posts_table.sql`.
 5. **Apply the migration to Neon:**
    ```bash
    ./bin/db-migrate

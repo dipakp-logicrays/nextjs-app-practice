@@ -63,23 +63,31 @@ Why `DATABASE_URL_UNPOOLED`? Neon's pooled URL runs through PgBouncer in transac
 
 ---
 
-## Step 3: Define the Database Schema (`db/schema.ts`)
+## Step 3: Define Modular Table Schemas (`db/schemas/*.ts` + `db/schema.ts`)
 
-Created `db/schema.ts` with a starter `users` table:
+Table definitions live in modular files under `db/schemas/` and are re-exported from [db/schema.ts](../db/schema.ts). The [db/schemas/users.ts](../db/schemas/users.ts) schema defines:
 
 ```ts
-import { pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { date, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
-  name: text("name").notNull(),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  dateOfBirth: date("date_of_birth", { mode: "string" }).notNull(),
+  phoneNumber: text("phone_number").notNull(),
   email: text("email").notNull().unique(),
+  bankAccountNumber: text("bank_account_number").notNull(),
+  password: text("password"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 ```
+
+And `db/schema.ts` re-exports all schema modules (`export * from "./schemas/users";`).
 
 ---
 
@@ -185,7 +193,7 @@ async function UsersList() {
     <ul>
       {rows.map((user) => (
         <li key={user.id}>
-          {user.name} ({user.email})
+          {user.firstName} {user.lastName} ({user.email})
         </li>
       ))}
     </ul>

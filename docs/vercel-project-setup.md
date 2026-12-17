@@ -31,7 +31,7 @@ vercel whoami
 ## Step 2: Create & Import the Project on Vercel
 
 1. Open **New Project**: https://vercel.com/new
-2. Under **Import Git Repository**, select `dipakp-logicrays/nextjs-app-practice` (if not listed, click **Adjust GitHub App Permissions** to grant access to the repository).
+2. Under **Import Git Repository**, select `dipakp-logicrays/nextjs-crud-operation-practice` (if not listed, click **Adjust GitHub App Permissions** to grant access to the repository).
 3. Keep the detected project settings (matching [`vercel.json`](../vercel.json)):
    - **Framework Preset:** `Next.js`
    - **Root Directory:** `./` (the repository root is already `my-first-next-app`)
@@ -148,4 +148,4 @@ bin/vercel-logs https://<your-deployment-url>.vercel.app
 | `bin/vercel-deploy` | `bin/ci-check --build` + `vercel deploy` (`--prod`) | Run full checks + build, then deploy Preview/Prod |
 | `bin/vercel-logs` | `vercel logs <url>` | Inspect runtime logs for a Vercel deployment |
 
-> Run `bin/list` to view every CLI script in `bin/`, or `bin/<script> --help` for flags and examples.
+> Run `bin/list` to view every CLI script in `bin/`, or `bin/<script> --help` for flags and examples. See [End-to-End Deployment Guide](./deployment.md) for the complete release checklist.

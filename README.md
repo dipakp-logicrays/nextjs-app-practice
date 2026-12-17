@@ -30,6 +30,7 @@ Project setup, architecture, and reference guides live in `docs/`:
 - [Database Workflow & `bin/` Scripts Guide](docs/database-workflow.md) — step-by-step guide for creating tables, updating/removing columns, seeding, and `bin/` -> full command reference.
 - [CLI Commands Guide](docs/cli-commands-guide.md) — day-to-day commands for Next.js development, Drizzle migrations, Neon, and testing.
 - [Vercel Deployment Setup Guide](docs/vercel-project-setup.md) — step-by-step Vercel setup, environment variables, Neon Auth trusted domains, and `bin/vercel-*` scripts.
+- [End-to-End Deployment Guide](docs/deployment.md) — full release workflow from feature branch to Neon migrations, Vercel production deploy, smoke checks, and rollback.
 
 ## Learn More
 

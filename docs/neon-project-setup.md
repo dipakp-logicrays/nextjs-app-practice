@@ -84,15 +84,18 @@ This single command automatically performed five actions:
    - Branch: `production`
    It also added `.neon` to `.gitignore`.
 4. **Created `neon.ts` & Installed Packages:**
-   - Generated `neon.ts` using `@neon/config/v1` (with `auth: false` and a 7-day TTL policy for new non-default branches).
-   - Installed `@neon/config` (`^1.16.0`) and `@neon/env` (`^2.1.27`) in `package.json` and `package-lock.json`.
+   - Generated `neon.ts` using `@neon/config/v1` (later updated to `auth: true` when Managed Better Auth was provisioned on `production`) with a 7-day TTL policy for new non-default branches.
+   - Installed `@neon/config`, `@neon/env`, and `@neon/auth` in `package.json` and `package-lock.json`.
 5. **Pulled Environment Variables (`.env.local`):**
-   Created `.env.local` and populated 5 variables from the `production` branch:
+   Created `.env.local` and populated database & auth variables from the `production` branch:
    - `DATABASE_URL` (pooled Postgres connection string)
    - `DATABASE_URL_UNPOOLED` (direct Postgres connection string)
    - `NEON_BRANCH`
    - `NEON_BRANCH_ID`
    - `NEON_FUNCTION_HOST_SUFFIX`
+   - `NEON_AUTH_BASE_URL` (added after provisioning Neon Auth)
+   - `NEON_AUTH_JWKS_URL` (added after provisioning Neon Auth)
+   - `NEON_AUTH_COOKIE_SECRET` (32+ char local/app secret added for `@neon/auth`)
 
 ---
 
@@ -147,5 +150,7 @@ This produced commit `f9b5820` on `main` with a clean working tree.
 | Re-pull env vars for current branch | `neon env pull` |
 | Preview `neon.ts` infrastructure changes | `neon config plan` |
 | Apply `neon.ts` changes to current branch | `neon deploy` |
+| List Neon Auth trusted redirect domains | `neon neon-auth domain list` |
+| Add a trusted Vercel origin to Neon Auth | `neon neon-auth domain add https://<origin>` |
 | Check for skill updates | `neon skills status --global` |
 | Update global Neon skills | `neon skills update --global -y` |
